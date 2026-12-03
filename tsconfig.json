@@ -16,6 +16,15 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"],
+  "include": [
+    "App.tsx",
+    "index.tsx",
+    "types.ts",
+    "components",
+    "services",
+    "hooks",
+    "utils",
+    "src"
+  ],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

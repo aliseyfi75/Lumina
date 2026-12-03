@@ -64,13 +64,13 @@ export function useCardFlip3D(isFlipped: boolean): CardFlip3DControls {
   const frontVisibility = useTransform(flipRotateY, (deg) =>
     isBackFacingCamera(deg) ? 'hidden' : 'visible'
   );
-  const frontOpacity = useTransform(flipRotateY, (deg) =>
+  const frontOpacity = useTransform<number, number>(flipRotateY, (deg) =>
     isBackFacingCamera(deg) ? 0 : 1
   );
   const backVisibility = useTransform(flipRotateY, (deg) =>
     isBackFacingCamera(deg) ? 'visible' : 'hidden'
   );
-  const backOpacity = useTransform(flipRotateY, (deg) =>
+  const backOpacity = useTransform<number, number>(flipRotateY, (deg) =>
     isBackFacingCamera(deg) ? 1 : 0
   );
 

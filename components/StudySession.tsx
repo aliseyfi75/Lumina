@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Flashcard, FlashcardStatus, LocalizedTranslations, MeaningLanguagePreference } from '../types';
-import { RotateCw, CheckCircle, Brain, ArrowLeft, Volume2, MoveUp, MoveDown, MoveLeft, MoveRight, XCircle, ArrowRight, ListChecks, Undo2, RefreshCw, Lightbulb, BookOpen, PenLine, Headphones } from 'lucide-react';
+import { RotateCw, CheckCircle, ArrowLeft, Volume2, MoveUp, MoveDown, MoveLeft, MoveRight, XCircle, ArrowRight, ListChecks, Undo2, RefreshCw, Lightbulb, BookOpen, PenLine, Headphones } from 'lucide-react';
 import Confetti from 'react-confetti';
 import { useWindowSize } from 'react-use';
 import { motion, useMotionValue, useTransform, PanInfo, AnimatePresence } from 'framer-motion';
@@ -15,7 +15,7 @@ import { MeaningDisplay } from './MeaningDisplay';
 import { SessionMode } from './SessionConfigModal';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
-function getLearnedNextIntervalLabel(repetition: number): string {
+function getLearnedNextIntervalLabel(repetition: number = 0): string {
   switch (repetition) {
     case 0:
       return '1 day';

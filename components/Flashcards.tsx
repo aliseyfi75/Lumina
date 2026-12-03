@@ -10,7 +10,7 @@ import type { BookExtractedWord } from '../services/bookService';
 const BookPrepModal = lazy(() =>
   import('./BookPrepModal').then((m) => ({ default: m.BookPrepModal }))
 );
-import { parseTagHierarchy, BOOKS_FOLDER_FILTER, compareChapterNames, getCardBookInfo, getCardBookInfos, getCardBookInfoForBook, formatBookTag, formatBookChapterTag } from '../utils/tagUtils';
+import { parseTagHierarchy, compareChapterNames, getCardBookInfos, getCardBookInfoForBook, formatBookChapterTag } from '../utils/tagUtils';
 import { TagSelectorInput } from './TagSelectorInput';
 import { useCardFlip3D } from '../utils/cardFlip';
 import { getAdaptiveWordHeadingClass } from '../utils/deviceScale';

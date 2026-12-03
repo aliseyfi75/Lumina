@@ -972,7 +972,7 @@ const lookupDatamuse = async (word: string): Promise<WordEntry | null> => {
     // Group definitions by part of speech
     const meaningsMap = new Map<string, Definition[]>();
 
-    entry.defs.forEach((defStr) => {
+    (entry.defs ?? []).forEach((defStr) => {
       // Format: "n\tDefinition text"
       const tabIndex = defStr.indexOf("\t");
       if (tabIndex === -1) return;

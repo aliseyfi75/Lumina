@@ -42,7 +42,8 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     try {
       const idbData = await loadAppDataFromIDB();
       if (idbData && Array.isArray(idbData.cards)) {
-        downloadJSON(generateJSON(idbData), `lumina_emergency_backup_${Date.now()}.json`);
+        const { cloudConfig: _omitCloudConfig, ...safeBackup } = idbData;
+        downloadJSON(generateJSON(safeBackup), `lumina_emergency_backup_${Date.now()}.json`);
         this.setState({ exportStatus: `Exported ${idbData.cards.length} cards from browser storage.` });
         return;
       }

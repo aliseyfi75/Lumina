@@ -1963,11 +1963,13 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
                     disabled={selectedCardIds.size === 0}
                     onClick={() => {
                       const ids = Array.from(selectedCardIds);
+                      const now = Date.now();
                       onBulkUpdateCards(ids, (card) => ({
                         ...card,
                         status: FlashcardStatus.Mastered,
                         lastQuality: 5,
-                        lastReviewed: Date.now(),
+                        lastReviewed: now,
+                        statusUpdatedAt: now,
                         nextReviewDate: undefined,
                       }));
                       exitSelectionMode();
@@ -1983,12 +1985,14 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
                     disabled={selectedCardIds.size === 0}
                     onClick={() => {
                       const ids = Array.from(selectedCardIds);
+                      const now = Date.now();
                       onBulkUpdateCards(ids, (card) => ({
                         ...card,
                         status: FlashcardStatus.New,
                         interval: 0,
                         repetition: 0,
                         lastQuality: undefined,
+                        statusUpdatedAt: now,
                         nextReviewDate: undefined,
                       }));
                       exitSelectionMode();

@@ -25,8 +25,12 @@ export const sanitizeMediaUrl = (
     return normalized;
   }
 
-  // Allow safe relative paths (e.g., ./icons/foo.png or /assets/foo.png) but not protocol-relative //evil.com
-  if ((normalized.startsWith('./') || normalized.startsWith('/')) && !normalized.startsWith('//')) {
+  // Allow safe relative paths (e.g., ./icons/foo.png or /assets/foo.png) but not protocol-relative //evil.com or /\evil.com
+  if (
+    (normalized.startsWith('./') || normalized.startsWith('/')) &&
+    !normalized.startsWith('//') &&
+    !normalized.startsWith('/\\')
+  ) {
     return normalized;
   }
 

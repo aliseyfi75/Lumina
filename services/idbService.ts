@@ -53,6 +53,7 @@ function openDB(): Promise<IDBDatabase> {
         };
         req.onblocked = () => {
             dbPromise = null;
+            reject(new Error('IndexedDB open blocked by another tab or connection.'));
         };
     });
 
@@ -68,6 +69,7 @@ export async function saveFileHandleToIDB(handle: FileSystemFileHandle): Promise
         tx.objectStore(HANDLE_STORE).put(handle, HANDLE_KEY);
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
     });
 }
 
@@ -93,6 +95,7 @@ export async function clearFileHandleFromIDB(): Promise<void> {
             tx.objectStore(HANDLE_STORE).delete(HANDLE_KEY);
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
         });
     } catch {
         // ignore
@@ -108,6 +111,7 @@ export async function saveAppDataToIDB(data: CloudData): Promise<void> {
         tx.objectStore(DATA_STORE).put(data, DATA_KEY);
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
     });
 }
 

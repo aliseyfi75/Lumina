@@ -239,7 +239,7 @@ const App: React.FC = () => {
   const [sessionInitialChapters, setSessionInitialChapters] = useState<string[] | undefined>(undefined);
 
   // Daily Goal & Milestone Celebration State
-  const { dailyGoal, setDailyGoal } = useDailyGoal();
+  const { dailyGoal, dailyGoalRef, setDailyGoal, applyIncomingDailyGoal } = useDailyGoal();
   const [activeMilestone, setActiveMilestone] = useState<number | null>(null);
   const hasSeededMilestonesRef = useRef(false);
 
@@ -367,6 +367,8 @@ const App: React.FC = () => {
     setStudyHistory,
     longestStreak,
     setLongestStreak,
+    dailyGoal,
+    applyIncomingDailyGoal,
     deletedCards,
     prunedDeletedCards,
     languagePreference,
@@ -390,6 +392,9 @@ const App: React.FC = () => {
       const idbData = await loadAppDataFromIDB();
       if (idbData?.languagePreference) {
         applyIncomingLanguagePreference(idbData.languagePreference, idbData.languagePreferenceUpdatedAt);
+      }
+      if (idbData?.dailyGoal !== undefined) {
+        applyIncomingDailyGoal(idbData.dailyGoal);
       }
       if (
         idbData &&
@@ -590,6 +595,10 @@ const App: React.FC = () => {
             setLongestStreak(mergedStreakVal);
           }
 
+          if (cloudData.dailyGoal !== undefined) {
+            applyIncomingDailyGoal(cloudData.dailyGoal);
+          }
+
           hasSyncedInitialCloudPullRef.current = true;
           lastCloudPullAtRef.current = Date.now();
 
@@ -599,6 +608,7 @@ const App: React.FC = () => {
               cards: cardsRef.current,
               studyHistory: studyHistoryRef.current,
               longestStreak: longestStreakRef.current,
+              dailyGoal: dailyGoalRef.current,
               deletedCards: prunedDeletedCards(),
               languagePreference: languagePreferenceRef.current,
               languagePreferenceUpdatedAt: languagePreferenceUpdatedAtRef.current,
@@ -681,6 +691,7 @@ const App: React.FC = () => {
       cards,
       studyHistory,
       longestStreak,
+      dailyGoal,
       deletedCards: prunedDeletedCards(),
       cloudConfig: cloudConfigRef.current,
       languagePreference,
@@ -713,7 +724,7 @@ const App: React.FC = () => {
         localStorageMirrorTimerRef.current = null;
       }
     };
-  }, [cards, studyHistory, longestStreak, deletedCards, cloudConfig, languagePreference, languagePreferenceUpdatedAt, isDataLoaded, prunedDeletedCards]);
+  }, [cards, studyHistory, longestStreak, dailyGoal, deletedCards, cloudConfig, languagePreference, languagePreferenceUpdatedAt, isDataLoaded, prunedDeletedCards]);
 
   // Flush any deferred large-deck localStorage mirror before page unload
   useEffect(() => {
@@ -748,6 +759,7 @@ const App: React.FC = () => {
         deletedCards?: Record<string, number>;
         studyHistory?: Record<string, number>;
         longestStreak?: number;
+        dailyGoal?: number;
         languagePreference?: MeaningLanguagePreference;
         languagePreferenceUpdatedAt?: number;
       },
@@ -758,6 +770,9 @@ const App: React.FC = () => {
           partialOrFull.languagePreference,
           partialOrFull.languagePreferenceUpdatedAt
         );
+      }
+      if (partialOrFull.dailyGoal !== undefined) {
+        applyIncomingDailyGoal(partialOrFull.dailyGoal);
       }
       if (
         (partialOrFull.cards && partialOrFull.cards.length > 0) ||
@@ -776,7 +791,7 @@ const App: React.FC = () => {
         setLongestStreak(mergedStreakVal);
       }
     },
-    [applyIncomingLanguagePreference, performMerge]
+    [applyIncomingDailyGoal, applyIncomingLanguagePreference, performMerge]
   );
 
   // Safeguard: if this session hasn't successfully pulled from Gist yet (e.g. startup was offline),
@@ -903,6 +918,7 @@ const App: React.FC = () => {
         cards: cardsRef.current,
         studyHistory: studyHistoryRef.current,
         longestStreak: longestStreakRef.current,
+        dailyGoal: dailyGoalRef.current,
         deletedCards: latestDeleted,
         languagePreference: latestPref,
         languagePreferenceUpdatedAt: latestPrefTs,
@@ -923,6 +939,7 @@ const App: React.FC = () => {
           cards: cardsRef.current,
           studyHistory: studyHistoryRef.current,
           longestStreak: longestStreakRef.current,
+          dailyGoal: dailyGoalRef.current,
           deletedCards: prunedDeletedCards(),
           languagePreference: languagePreferenceRef.current,
           languagePreferenceUpdatedAt: languagePreferenceUpdatedAtRef.current,
@@ -963,6 +980,7 @@ const App: React.FC = () => {
           cards,
           studyHistory,
           longestStreak,
+          dailyGoal,
           deletedCards: currentDeleted,
           languagePreference,
           languagePreferenceUpdatedAt,
@@ -971,6 +989,7 @@ const App: React.FC = () => {
           cards,
           studyHistory,
           longestStreak,
+          dailyGoal,
           deletedCards: currentDeleted,
           languagePreference,
           languagePreferenceUpdatedAt,
@@ -1016,6 +1035,7 @@ const App: React.FC = () => {
             cards: cardsRef.current,
             studyHistory: studyHistoryRef.current,
             longestStreak: longestStreakRef.current,
+            dailyGoal: dailyGoalRef.current,
             deletedCards: latestDeleted,
             languagePreference: latestPref,
             languagePreferenceUpdatedAt: latestPrefTs,
@@ -1035,6 +1055,7 @@ const App: React.FC = () => {
               cards: cardsRef.current,
               studyHistory: studyHistoryRef.current,
               longestStreak: longestStreakRef.current,
+              dailyGoal: dailyGoalRef.current,
               deletedCards: prunedDeletedCards(),
               languagePreference: languagePreferenceRef.current,
               languagePreferenceUpdatedAt: languagePreferenceUpdatedAtRef.current,
@@ -1059,6 +1080,7 @@ const App: React.FC = () => {
         cards,
         studyHistory,
         longestStreak,
+        dailyGoal,
         deletedCards: latestDeleted,
         languagePreference: latestPref,
         languagePreferenceUpdatedAt: latestPrefTs,
@@ -1081,6 +1103,7 @@ const App: React.FC = () => {
             cards,
             studyHistory,
             longestStreak,
+            dailyGoal,
             deletedCards: latestDeleted,
             languagePreference: latestPref,
             languagePreferenceUpdatedAt: latestPrefTs,
@@ -1105,6 +1128,7 @@ const App: React.FC = () => {
     cards,
     studyHistory,
     longestStreak,
+    dailyGoal,
     deletedCards,
     languagePreference,
     languagePreferenceUpdatedAt,
@@ -1218,6 +1242,7 @@ const App: React.FC = () => {
             cards: cardsRef.current,
             studyHistory: studyHistoryRef.current,
             longestStreak: longestStreakRef.current,
+            dailyGoal: dailyGoalRef.current,
             deletedCards: latestDeleted,
             languagePreference: latestPref,
             languagePreferenceUpdatedAt: latestPrefTs,
@@ -1237,6 +1262,7 @@ const App: React.FC = () => {
               cards: cardsRef.current,
               studyHistory: studyHistoryRef.current,
               longestStreak: longestStreakRef.current,
+              dailyGoal: dailyGoalRef.current,
               deletedCards: prunedDeletedCards(),
               languagePreference: languagePreferenceRef.current,
               languagePreferenceUpdatedAt: languagePreferenceUpdatedAtRef.current,
@@ -1261,6 +1287,7 @@ const App: React.FC = () => {
         cards,
         studyHistory,
         longestStreak,
+        dailyGoal,
         deletedCards: latestDeleted,
         languagePreference: latestPref,
         languagePreferenceUpdatedAt: latestPrefTs,
@@ -1282,6 +1309,7 @@ const App: React.FC = () => {
             cards,
             studyHistory,
             longestStreak,
+            dailyGoal,
             deletedCards: latestDeleted,
             languagePreference: latestPref,
             languagePreferenceUpdatedAt: latestPrefTs,
@@ -1314,6 +1342,7 @@ const App: React.FC = () => {
       cards,
       studyHistory,
       longestStreak,
+      dailyGoal,
       deletedCards: prunedDeletedCards(),
       languagePreference,
       languagePreferenceUpdatedAt,
@@ -1332,6 +1361,9 @@ const App: React.FC = () => {
         importedData.languagePreference,
         importedData.languagePreferenceUpdatedAt
       );
+    }
+    if (importedData.dailyGoal !== undefined) {
+      applyIncomingDailyGoal(importedData.dailyGoal);
     }
     const importNow = Date.now();
     const stampedCards = importedData.cards.map(c => ({
@@ -1730,6 +1762,9 @@ const App: React.FC = () => {
         step: `Saving ${mergedCards.length} flashcards to GitHub Gist...`,
         estimatedRemainingSec: 1,
       });
+      const resolvedDailyGoal =
+        gistCloudData?.dailyGoal ?? dailyGoalRef.current;
+      applyIncomingDailyGoal(resolvedDailyGoal);
       await updateGistDeck(
         cleanToken,
         gistId,
@@ -1737,6 +1772,7 @@ const App: React.FC = () => {
           cards: mergedCards,
           studyHistory: mergedHistory,
           longestStreak: mergedStreak,
+          dailyGoal: resolvedDailyGoal,
           deletedCards: mergedDeletedRecord,
           languagePreference: mergedLangPref.preference,
           languagePreferenceUpdatedAt: mergedLangPref.updatedAt,
@@ -1788,6 +1824,7 @@ const App: React.FC = () => {
         cards: mergedCards,
         studyHistory: mergedHistory,
         longestStreak: mergedStreak,
+        dailyGoal: resolvedDailyGoal,
         deletedCards: mergedDeletedRecord,
         cloudConfig: config,
         languagePreference: mergedLangPref.preference,
@@ -1801,6 +1838,7 @@ const App: React.FC = () => {
           cards: mergedCards,
           studyHistory: mergedHistory,
           longestStreak: mergedStreak,
+          dailyGoal: resolvedDailyGoal,
           deletedCards: mergedDeletedRecord,
           languagePreference: mergedLangPref.preference,
           languagePreferenceUpdatedAt: mergedLangPref.updatedAt,
@@ -1843,6 +1881,7 @@ const App: React.FC = () => {
       cards: cardsRef.current,
       studyHistory: studyHistoryRef.current,
       longestStreak: longestStreakRef.current,
+      dailyGoal: dailyGoalRef.current,
       deletedCards: prunedDeletedCards(),
       cloudConfig: null,
       languagePreference: languagePreferenceRef.current,
@@ -1873,6 +1912,7 @@ const App: React.FC = () => {
         deletedCards?: Record<string, number>;
         studyHistory?: Record<string, number>;
         longestStreak?: number;
+        dailyGoal?: number;
         languagePreference?: MeaningLanguagePreference;
         languagePreferenceUpdatedAt?: number;
       }) => {
@@ -1918,6 +1958,7 @@ const App: React.FC = () => {
           cards: cardsRef.current,
           studyHistory: studyHistoryRef.current,
           longestStreak: longestStreakRef.current,
+          dailyGoal: dailyGoalRef.current,
           deletedCards: prunedDeletedCards(),
           languagePreference: languagePreferenceRef.current,
           languagePreferenceUpdatedAt: languagePreferenceUpdatedAtRef.current,
@@ -1933,6 +1974,7 @@ const App: React.FC = () => {
             cards: cardsRef.current,
             studyHistory: studyHistoryRef.current,
             longestStreak: longestStreakRef.current,
+            dailyGoal: dailyGoalRef.current,
             deletedCards: prunedDeletedCards(),
             languagePreference: languagePreferenceRef.current,
             languagePreferenceUpdatedAt: languagePreferenceUpdatedAtRef.current,
@@ -1961,6 +2003,7 @@ const App: React.FC = () => {
             cards: cardsRef.current,
             studyHistory: studyHistoryRef.current,
             longestStreak: longestStreakRef.current,
+            dailyGoal: dailyGoalRef.current,
             deletedCards: prunedDeletedCards(),
             languagePreference: languagePreferenceRef.current,
             languagePreferenceUpdatedAt: languagePreferenceUpdatedAtRef.current,
@@ -1984,6 +2027,7 @@ const App: React.FC = () => {
             cards: cardsRef.current,
             studyHistory: studyHistoryRef.current,
             longestStreak: longestStreakRef.current,
+            dailyGoal: dailyGoalRef.current,
             deletedCards: prunedDeletedCards(),
             languagePreference: languagePreferenceRef.current,
             languagePreferenceUpdatedAt: languagePreferenceUpdatedAtRef.current,

@@ -8,7 +8,10 @@ let sqlJsPromise: ReturnType<typeof initSqlJs> | null = null;
 
 async function loadSqlJs() {
   if (!sqlJsPromise) {
-    sqlJsPromise = initSqlJs({ locateFile: () => './sql-wasm.wasm' });
+    sqlJsPromise = initSqlJs({ locateFile: () => './sql-wasm.wasm' }).catch((err) => {
+      sqlJsPromise = null;
+      throw err;
+    });
   }
   return sqlJsPromise;
 }
@@ -39,6 +42,9 @@ async function openApkgDb(file: File): Promise<import('sql.js').Database> {
   }
 
   const dbBuffer = await dbFile.async('arraybuffer');
+  if (dbBuffer.byteLength < 16) {
+    throw new Error('File is not a valid SQLite database.');
+  }
   const magic = new Uint8Array(dbBuffer, 0, 16);
   const expected = [0x53,0x51,0x4c,0x69,0x74,0x65,0x20,0x66,0x6f,0x72,0x6d,0x61,0x74,0x20,0x33,0x00];
   if (!expected.every((b, i) => magic[i] === b)) throw new Error('File is not a valid SQLite database.');

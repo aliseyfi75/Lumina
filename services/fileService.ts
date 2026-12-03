@@ -1,7 +1,8 @@
 import { Flashcard, FlashcardStatus, FileSystemFileHandle, CloudData } from '../types';
 
 export const generateJSON = (data: CloudData): string => {
-  return JSON.stringify(data, null, 2);
+  const { cloudConfig: _omitCloudConfig, ...safeData } = data;
+  return JSON.stringify(safeData, null, 2);
 };
 
 export const generateCSV = (cards: Flashcard[]): string => {
@@ -64,6 +65,9 @@ export const parseFileContent = (text: string): CloudData => {
         cards: Array.isArray(data.cards) ? data.cards : [],
         studyHistory: data.studyHistory || {},
         longestStreak: data.longestStreak || 0,
+        ...(typeof data.dailyGoal === 'number' && Number.isFinite(data.dailyGoal) && data.dailyGoal >= 1 && data.dailyGoal <= 200
+          ? { dailyGoal: Math.round(data.dailyGoal) }
+          : {}),
         deletedCards,
         ...(data.languagePreference === 'en' || data.languagePreference === 'fa' || data.languagePreference === 'both'
           ? { languagePreference: data.languagePreference }

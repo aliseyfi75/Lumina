@@ -171,7 +171,7 @@ export const SessionConfigModal: React.FC<SessionConfigModalProps> = ({
         if (effectiveDueCount === 0) return;
         onStart({
             mode,
-            count: mode === 'short' || mode === 'quiz' ? effectiveCount : undefined,
+            count: mode !== 'full' ? effectiveCount : undefined,
             tag: selectedTag || undefined,
             chapters: selectedBookTitle && selectedChapters.length > 0 ? selectedChapters : undefined,
             onlyHardest: onlyHardest || undefined,
@@ -533,10 +533,38 @@ export const SessionConfigModal: React.FC<SessionConfigModalProps> = ({
                                             {clozeReadyCount > 0 ? `${clozeReadyCount} sentences` : 'Definition cue'}
                                         </span>
                                     </div>
-                                    <p className={`text-sm mt-1 ${mode === 'cloze' ? 'text-emerald-700 dark:text-emerald-300/80' : 'text-slate-500'
+                                    <p className={`text-sm mt-1 ${mode === 'cloze' ? 'mb-3 text-emerald-700 dark:text-emerald-300/80' : 'text-slate-500'
                                         }`}>
                                         Type the missing word from real book &amp; example sentences to build active recall.
                                     </p>
+
+                                    <AnimatePresence>
+                                        {mode === 'cloze' && effectiveDueCount > 0 && (
+                                            <motion.div
+                                                initial={{ opacity: 0, height: 0 }}
+                                                animate={{ opacity: 1, height: 'auto' }}
+                                                exit={{ opacity: 0, height: 0 }}
+                                                className="overflow-hidden"
+                                            >
+                                                <div className="flex items-center gap-3 bg-white dark:bg-slate-800 p-2 rounded-xl border border-emerald-200 dark:border-emerald-800/50" onClick={e => e.stopPropagation()}>
+                                                    <span className="text-sm font-medium text-slate-600 dark:text-slate-400 ml-2">Cards:</span>
+                                                    <input
+                                                        type="range"
+                                                        aria-label="Number of cloze cards"
+                                                        min={sliderMin}
+                                                        max={sliderMax}
+                                                        step={sliderStep}
+                                                        value={effectiveCount || sliderMin}
+                                                        onChange={(e) => setCount(Number(e.target.value))}
+                                                        className="flex-1 accent-emerald-600"
+                                                    />
+                                                    <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/50 px-3 py-1 rounded-lg w-12 text-center">
+                                                        {effectiveCount}
+                                                    </span>
+                                                </div>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
                                 </div>
                             </div>
                         </label>
@@ -567,10 +595,38 @@ export const SessionConfigModal: React.FC<SessionConfigModalProps> = ({
                                         }`}>
                                         Listening Recall
                                     </h3>
-                                    <p className={`text-sm mt-1 ${mode === 'listening' ? 'text-sky-700 dark:text-sky-300/80' : 'text-slate-500'
+                                    <p className={`text-sm mt-1 ${mode === 'listening' ? 'mb-3 text-sky-700 dark:text-sky-300/80' : 'text-slate-500'
                                         }`}>
                                         Hear pronunciation first without seeing the spelling — train your ear before revealing.
                                     </p>
+
+                                    <AnimatePresence>
+                                        {mode === 'listening' && effectiveDueCount > 0 && (
+                                            <motion.div
+                                                initial={{ opacity: 0, height: 0 }}
+                                                animate={{ opacity: 1, height: 'auto' }}
+                                                exit={{ opacity: 0, height: 0 }}
+                                                className="overflow-hidden"
+                                            >
+                                                <div className="flex items-center gap-3 bg-white dark:bg-slate-800 p-2 rounded-xl border border-sky-200 dark:border-sky-800/50" onClick={e => e.stopPropagation()}>
+                                                    <span className="text-sm font-medium text-slate-600 dark:text-slate-400 ml-2">Cards:</span>
+                                                    <input
+                                                        type="range"
+                                                        aria-label="Number of listening cards"
+                                                        min={sliderMin}
+                                                        max={sliderMax}
+                                                        step={sliderStep}
+                                                        value={effectiveCount || sliderMin}
+                                                        onChange={(e) => setCount(Number(e.target.value))}
+                                                        className="flex-1 accent-sky-600"
+                                                    />
+                                                    <span className="text-sm font-bold text-sky-700 dark:text-sky-400 bg-sky-100 dark:bg-sky-900/50 px-3 py-1 rounded-lg w-12 text-center">
+                                                        {effectiveCount}
+                                                    </span>
+                                                </div>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
                                 </div>
                             </div>
                         </label>

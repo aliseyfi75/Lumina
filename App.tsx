@@ -2124,7 +2124,6 @@ const App: React.FC = () => {
   };
 
   const handleSessionComplete = () => {
-    recordActivity();
     setTimeout(() => {
       void flushPendingGistSyncNow();
     }, 50);
@@ -2145,7 +2144,7 @@ const App: React.FC = () => {
     navigate('/dictionary', { state: { query: word } });
   };
 
-  const handleReviewCard = (id: string, quality: number) => {
+  const handleReviewCard = (id: string, quality: number, options?: { skipActivity?: boolean }) => {
     const now = Date.now();
     setCards(prev => {
       const next = prev.map(card => {
@@ -2197,7 +2196,9 @@ const App: React.FC = () => {
       cardsRef.current = next;
       return next;
     });
-    recordActivity();
+    if (!options?.skipActivity) {
+      recordActivity();
+    }
     trackEvent(TRACKING_ACTION.UPDATE_STATUS, TRACKING_CATEGORY.FLASHCARDS, `quality_${quality}`);
   };
 

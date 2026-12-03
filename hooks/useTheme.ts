@@ -1,14 +1,32 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 const THEME_STORAGE_KEY = 'lumina_theme';
 
+const readSavedTheme = (): string | null => {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
+
+const writeSavedTheme = (theme: 'dark' | 'light') => {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // ignore storage errors in restricted browsing modes
+  }
+};
+
 export const useTheme = () => {
   const [isDark, setIsDark] = useState(() => {
-    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    const savedTheme = readSavedTheme();
     if (savedTheme === 'dark') return true;
     if (savedTheme === 'light') return false;
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
+  const isDarkRef = useRef(isDark);
+  isDarkRef.current = isDark;
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -22,7 +40,7 @@ export const useTheme = () => {
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const handler = (e: MediaQueryListEvent) => {
-      if (!localStorage.getItem(THEME_STORAGE_KEY)) {
+      if (!readSavedTheme()) {
         setIsDark(e.matches);
       }
     };
@@ -31,11 +49,10 @@ export const useTheme = () => {
   }, []);
 
   const handleToggleDark = useCallback(() => {
-    setIsDark((prev) => {
-      const next = !prev;
-      localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light');
-      return next;
-    });
+    const next = !isDarkRef.current;
+    isDarkRef.current = next;
+    writeSavedTheme(next ? 'dark' : 'light');
+    setIsDark(next);
   }, []);
 
   return { isDark, handleToggleDark };

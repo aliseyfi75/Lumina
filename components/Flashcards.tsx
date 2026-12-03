@@ -1004,9 +1004,10 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
         if (q) {
           const wordMatch = c.word.toLowerCase().includes(q);
           const defMatch = c.mainDefinition.toLowerCase().includes(q);
+          const faMatch = (c.translations?.fa || '').toLowerCase().includes(q);
           const exMatch = (c.example || '').toLowerCase().includes(q);
           const tagMatch = (c.tags || []).some(t => t.toLowerCase().includes(q));
-          if (!wordMatch && !defMatch && !exMatch && !tagMatch) return false;
+          if (!wordMatch && !defMatch && !faMatch && !exMatch && !tagMatch) return false;
         }
         return true;
       })

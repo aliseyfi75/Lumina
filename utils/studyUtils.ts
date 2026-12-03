@@ -331,3 +331,62 @@ export const sortStudySessionCards = (
   });
 };
 
+const CLOZE_REGULAR_SUFFIXES = ['s', 'es', 'ed', 'd', 'ing', 'ly', 'er', 'est'];
+
+/**
+ * Validates a typed Fill-in-the-Blank (Cloze) answer against the target word.
+ * Accepts exact matches, the matched surface form from the cloze sentence (if any),
+ * and standard English inflections (plurals, past/gerund/comparative/adverb forms),
+ * while rejecting arbitrary garbage suffixes like "applezzzz".
+ */
+export const isValidClozeAnswer = (
+  typedRaw: string,
+  expectedRaw: string,
+  matchedSurfaceFormRaw?: string
+): boolean => {
+  const normalize = (s: string) => s.trim().toLowerCase().replace(/[^a-z'-]/g, '');
+  const expected = normalize(expectedRaw);
+  const typed = normalize(typedRaw);
+  if (!expected || !typed) return false;
+  if (typed === expected) return true;
+
+  if (matchedSurfaceFormRaw) {
+    const matchedForm = normalize(matchedSurfaceFormRaw);
+    if (matchedForm && typed === matchedForm) return true;
+  }
+
+  if (expected.length < 3) return false;
+
+  // Regular inflections: word + s/es/ed/d/ing/ly/er/est
+  for (const suffix of CLOZE_REGULAR_SUFFIXES) {
+    if (typed === expected + suffix) return true;
+  }
+
+  // Doubled final consonant: e.g. stop -> stopped / stopping / big -> bigger
+  const lastChar = expected[expected.length - 1];
+  if (/[bcdfghjklmnpqrstvwxz]/.test(lastChar)) {
+    for (const suffix of ['ed', 'ing', 'er', 'est']) {
+      if (typed === expected + lastChar + suffix) return true;
+    }
+  }
+
+  // Drop silent trailing 'e': e.g. make -> making, subtle -> subtly, brave -> braver
+  if (expected.endsWith('e') && expected.length >= 4) {
+    const stem = expected.slice(0, -1);
+    for (const suffix of ['ing', 'ed', 'er', 'est', 'ly']) {
+      if (typed === stem + suffix) return true;
+    }
+  }
+
+  // Consonant + 'y' -> 'ies' / 'ied' / 'ier' / 'iest' / 'ily'
+  if (expected.endsWith('y') && expected.length >= 3) {
+    const stem = expected.slice(0, -1);
+    for (const suffix of ['ies', 'ied', 'ier', 'iest', 'ily']) {
+      if (typed === stem + suffix) return true;
+    }
+  }
+
+  return false;
+};
+
+

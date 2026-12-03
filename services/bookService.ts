@@ -3119,12 +3119,21 @@ export const selectBestMeaningForContext = (
 
   if (!bestCandidate) return null;
 
+  const winner = bestCandidate as {
+    score: number;
+    partOfSpeech: string;
+    definition: string;
+    translations?: LocalizedTranslations;
+    synonyms?: string[];
+    antonyms?: string[];
+  };
+
   return {
-    partOfSpeech: bestCandidate.partOfSpeech,
-    definition: bestCandidate.definition,
-    translations: bestCandidate.translations,
-    synonyms: bestCandidate.synonyms,
-    antonyms: bestCandidate.antonyms,
+    partOfSpeech: winner.partOfSpeech,
+    definition: winner.definition,
+    translations: winner.translations,
+    synonyms: winner.synonyms,
+    antonyms: winner.antonyms,
   };
 };
 

@@ -1592,8 +1592,11 @@ const App: React.FC = () => {
     }
   ): Promise<{
     gistId: string;
+    createdNewGist: boolean;
     cardCount: number;
     localCount: number;
+    pantryCount: number;
+    gistCount: number;
     cloudCount: number;
     pantryMigratedCount: number;
     historyDays: number;

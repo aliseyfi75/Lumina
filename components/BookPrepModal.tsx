@@ -21,7 +21,6 @@ import {
   BookExtractedWord,
   BookSegmentationMode,
   ComplexityFilter,
-  ComplexityLevel,
   searchPublicDomainBooks,
   fetchGutenbergBookText,
   extractTextFromBookFile,

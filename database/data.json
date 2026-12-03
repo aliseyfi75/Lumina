@@ -5,9 +5,13 @@
             "word": "Welcome",
             "phonetic": "/ˈwelkəm/",
             "mainDefinition": "The greeting given to a new arrival.",
+            "translations": {
+                "fa": "خوشامدگویی — سلام و تهنیتی که به تازه‌وارد گفته می‌شود"
+            },
             "example": "Welcome to Lumina! This is your first card.",
             "partOfSpeech": "noun",
             "status": "New",
+            "repetition": 0,
             "lastReviewed": 0,
             "createdAt": 1715421200000
         }

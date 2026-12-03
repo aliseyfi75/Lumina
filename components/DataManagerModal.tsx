@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { X, Database, Download, Upload, CheckCircle, AlertCircle, RefreshCw, Save, AlertTriangle, Cloud, ExternalLink, HardDrive, ShieldCheck, ShieldAlert, Zap } from 'lucide-react';
+import { X, Database, Download, Upload, CheckCircle, AlertCircle, RefreshCw, Save, Cloud, ExternalLink, HardDrive, ShieldCheck, ShieldAlert, Zap } from 'lucide-react';
 import { CloudConfig } from '../types';
 import { CloudSyncProgress } from '../services/pantryService';
 import { useAccessibleModal } from '../hooks/useAccessibleModal';
@@ -39,9 +39,11 @@ interface DataManagerModalProps {
   ) => Promise<{ cardCount: number; localCount: number; cloudCount: number; historyDays: number }>;
   onConnectGist?: (
     gistToken: string,
-    gistId?: string,
-    oldPantryId?: string,
-    onProgress?: (progress: CloudSyncProgress) => void
+    options?: {
+      gistId?: string;
+      migrateFromPantryId?: string;
+      onProgress?: (progress: CloudSyncProgress) => void;
+    }
   ) => Promise<{
     gistId: string;
     createdNewGist: boolean;
@@ -253,12 +255,11 @@ export const DataManagerModal: React.FC<DataManagerModalProps> = ({
       estimatedRemainingSec: sourcePantryId ? 4 : 1,
     });
     try {
-      const res = await onConnectGist(
-        token,
-        gistIdInput.trim() || undefined,
-        sourcePantryId,
-        setCloudProgress
-      );
+      const res = await onConnectGist(token, {
+        gistId: gistIdInput.trim() || undefined,
+        migrateFromPantryId: sourcePantryId,
+        onProgress: setCloudProgress,
+      });
       let summary: string;
       if (res.pantryCount > 0) {
         summary = `Migrated to GitHub Gist! Merged ${res.localCount} local + ${res.pantryCount} Pantry${res.gistCount > 0 ? ` + ${res.gistCount} Gist` : ''} cards → ${res.cardCount} total (${res.historyDays} study days).`;

@@ -6,7 +6,7 @@ import { getWordSuggestions } from '../services/suggestionService';
 import { trackEvent, TRACKING_ACTION, TRACKING_CATEGORY } from '../services/trackingService';
 import { playAudio } from '../utils/audio';
 import { resolveMeaningDisplay } from '../utils/languageUtils';
-import { Search, Plus, Check, Loader2, BookOpen, Clock, Volume2, Sparkles, Compass, X } from 'lucide-react';
+import { Search, Plus, Check, Loader2, Clock, Volume2, Sparkles, Compass, X } from 'lucide-react';
 import { TagSelectorInput } from './TagSelectorInput';
 
 const RECENT_SEARCHES_KEY = 'lumina_recent_searches_v1';

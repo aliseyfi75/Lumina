@@ -94,7 +94,12 @@
     // Apply dark class, iOS safe-area fallback, and proportional viewport scaling while respecting user zoom
     (function () {
       var root = document.documentElement;
-      var saved = localStorage.getItem('lumina_theme');
+      var saved = null;
+      try {
+        saved = localStorage.getItem('lumina_theme');
+      } catch (_e) {
+        saved = null;
+      }
       var isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
       if (isDark) {
         root.classList.add('dark');
@@ -235,11 +240,11 @@
       line-height: 1.75;
     }
   </style>
-  <script type="module" crossorigin src="./assets/index-BAMi1HwN.js"></script>
+  <script type="module" crossorigin src="./assets/index-JwBbw-ZE.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/vendor-react-DeWaH-j4.js">
   <link rel="modulepreload" crossorigin href="./assets/vendor-motion-D-6oNwGe.js">
-  <link rel="modulepreload" crossorigin href="./assets/vendor-icons-BFHHGUCS.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-Ck_EMrAD.css">
+  <link rel="modulepreload" crossorigin href="./assets/vendor-icons-Dc7XP1_V.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-DwlXZUQj.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
 
 <body

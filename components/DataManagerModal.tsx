@@ -700,25 +700,43 @@ export const DataManagerModal: React.FC<DataManagerModalProps> = ({
 
               {!isGistConnected ? (
                 <form onSubmit={handleGistConnectSubmit} className="space-y-3" data-testid="gist-connect-form">
-                  <div className="space-y-2">
-                    <input
-                      type="password"
+                  <div className="space-y-2.5">
+                    <div className="space-y-1">
+                      <label
+                        htmlFor="gist-connect-token-input"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
+                      >
+                        GitHub Personal Access Token
+                      </label>
+                      <input
+                        id="gist-connect-token-input"
+                        type="password"
                         autoComplete="off"
                         spellCheck={false}
-                      data-testid="gist-token-input"
-                      placeholder="GitHub Personal Access Token (ghp_...)"
-                      value={gistTokenInput}
-                      onChange={(e) => setGistTokenInput(e.target.value)}
-                      className="w-full text-sm px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                    />
-                    <input
-                      type="text"
-                      data-testid="gist-id-input"
-                      placeholder="Existing Gist ID (optional — blank to auto-detect/create)"
-                      value={gistIdInput}
-                      onChange={(e) => setGistIdInput(e.target.value)}
-                      className="w-full text-xs px-3 py-1.5 border border-slate-200 dark:border-slate-600 bg-white/80 dark:bg-slate-700/80 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono"
-                    />
+                        data-testid="gist-token-input"
+                        placeholder="ghp_... (with 'gist' scope)"
+                        value={gistTokenInput}
+                        onChange={(e) => setGistTokenInput(e.target.value)}
+                        className="w-full text-sm px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label
+                        htmlFor="gist-connect-id-input"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
+                      >
+                        Existing Gist ID <span className="font-normal text-slate-500 dark:text-slate-400">(optional — blank auto-detects/creates)</span>
+                      </label>
+                      <input
+                        id="gist-connect-id-input"
+                        type="text"
+                        data-testid="gist-id-input"
+                        placeholder="Optional Gist ID or URL"
+                        value={gistIdInput}
+                        onChange={(e) => setGistIdInput(e.target.value)}
+                        className="w-full text-xs px-3 py-2 border border-slate-200 dark:border-slate-600 bg-white/80 dark:bg-slate-700/80 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono"
+                      />
+                    </div>
                     <div className="flex items-center justify-between text-[10px] text-slate-500 flex-wrap gap-1 pt-0.5">
                       <div className="flex items-center gap-1">
                         <span>Need a token?</span>
@@ -881,22 +899,34 @@ export const DataManagerModal: React.FC<DataManagerModalProps> = ({
                           Cancel
                         </button>
                       </div>
-                      <input
-                        type="password"
-                        autoComplete="off"
-                        spellCheck={false}
-                        placeholder="GitHub Personal Access Token (ghp_...)"
-                        value={gistTokenInput}
-                        onChange={(e) => setGistTokenInput(e.target.value)}
-                        className="w-full text-xs px-3 py-2 border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Gist ID (leave blank to auto-detect/create)"
-                        value={gistIdInput}
-                        onChange={(e) => setGistIdInput(e.target.value)}
-                        className="w-full text-xs px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
-                      />
+                      <div className="space-y-1">
+                        <label htmlFor="gist-update-token-input" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                          GitHub Personal Access Token
+                        </label>
+                        <input
+                          id="gist-update-token-input"
+                          type="password"
+                          autoComplete="off"
+                          spellCheck={false}
+                          placeholder="ghp_... (with 'gist' scope)"
+                          value={gistTokenInput}
+                          onChange={(e) => setGistTokenInput(e.target.value)}
+                          className="w-full text-xs px-3 py-2 border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="gist-update-id-input" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                          Gist ID <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
+                        </label>
+                        <input
+                          id="gist-update-id-input"
+                          type="text"
+                          placeholder="Optional Gist ID or URL"
+                          value={gistIdInput}
+                          onChange={(e) => setGistIdInput(e.target.value)}
+                          className="w-full text-xs px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+                        />
+                      </div>
                       <div className="flex items-center justify-end">
                         <button
                           type="submit"
@@ -1094,24 +1124,36 @@ export const DataManagerModal: React.FC<DataManagerModalProps> = ({
 
                     {isMigratingPantryToGist && (
                       <form onSubmit={handleGistConnectSubmit} className="pt-2 border-t border-indigo-200/60 dark:border-indigo-800/50 space-y-2.5 animate-in fade-in duration-200">
-                        <input
-                          type="password"
-                        autoComplete="off"
-                        spellCheck={false}
-                          data-testid="pantry-to-gist-token-input"
-                          placeholder="Paste GitHub Personal Access Token (ghp_...)"
-                          value={gistTokenInput}
-                          onChange={(e) => setGistTokenInput(e.target.value)}
-                          className="w-full text-xs px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                        <input
-                          type="text"
-                          data-testid="pantry-to-gist-id-input"
-                          placeholder="Existing Gist ID (optional — blank to auto-create Secret Gist)"
-                          value={gistIdInput}
-                          onChange={(e) => setGistIdInput(e.target.value)}
-                          className="w-full text-xs px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
-                        />
+                        <div className="space-y-1">
+                          <label htmlFor="pantry-to-gist-token-field" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                            GitHub Personal Access Token
+                          </label>
+                          <input
+                            id="pantry-to-gist-token-field"
+                            type="password"
+                            autoComplete="off"
+                            spellCheck={false}
+                            data-testid="pantry-to-gist-token-input"
+                            placeholder="ghp_... (with 'gist' scope)"
+                            value={gistTokenInput}
+                            onChange={(e) => setGistTokenInput(e.target.value)}
+                            className="w-full text-xs px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor="pantry-to-gist-id-field" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                            Existing Gist ID <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
+                          </label>
+                          <input
+                            id="pantry-to-gist-id-field"
+                            type="text"
+                            data-testid="pantry-to-gist-id-input"
+                            placeholder="Optional Gist ID or URL"
+                            value={gistIdInput}
+                            onChange={(e) => setGistIdInput(e.target.value)}
+                            className="w-full text-xs px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                          />
+                        </div>
                         <div className="flex items-center justify-between gap-2 pt-0.5">
                           <a
                             href="https://github.com/settings/tokens/new?description=Lumina+Flashcards+Sync&scopes=gist"

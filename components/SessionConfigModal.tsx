@@ -197,10 +197,10 @@ export const SessionConfigModal: React.FC<SessionConfigModalProps> = ({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
                 transition={{ duration: 0.2 }}
-                className="relative w-full max-w-md modal-safe-panel flex flex-col bg-white dark:bg-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-700 focus:outline-none"
+                className="relative w-full max-w-xl modal-safe-panel flex flex-col bg-white dark:bg-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-700 focus:outline-none"
             >
                 {/* Header */}
-                <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 shrink-0">
+                <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 shrink-0">
                     <h2 id="session-config-modal-title" className="text-lg sm:text-xl font-serif font-bold text-slate-900 dark:text-white flex items-center gap-2">
                         <BrainCircuit className="h-5 w-5 text-brand-500" />
                         Study Session
@@ -216,9 +216,9 @@ export const SessionConfigModal: React.FC<SessionConfigModalProps> = ({
                 </div>
 
                 {/* Content */}
-                <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+                <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
                     {availableTags.length > 0 && (
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                             <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 <Tag className="h-3.5 w-3.5" />
                                 Collection / Tag Filter
@@ -231,7 +231,7 @@ export const SessionConfigModal: React.FC<SessionConfigModalProps> = ({
                                     setSelectedChapters([]);
                                     setIsChaptersExpanded(false);
                                 }}
-                                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500"
+                                className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500"
                             >
                                 <option value="">All Due Cards ({dueCount})</option>
                                 {availableTags.map(([tag, tagDueCount]) => {
@@ -265,7 +265,7 @@ export const SessionConfigModal: React.FC<SessionConfigModalProps> = ({
                         return (
                             <div
                                 data-testid="session-chapter-selector"
-                                className="space-y-2.5 p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/50"
+                                className="space-y-2 p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/50"
                             >
                                 <div className="flex items-center justify-between gap-2">
                                     <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
@@ -344,298 +344,253 @@ export const SessionConfigModal: React.FC<SessionConfigModalProps> = ({
                         );
                     })()}
 
-                    <div className="space-y-4">
-
-                        {/* Full Session Option */}
-                        <label
-                            className={`block relative p-4 rounded-2xl border-2 cursor-pointer transition-all ${mode === 'full'
-                                ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20'
-                                : 'border-slate-200 dark:border-slate-700 hover:border-brand-300 dark:hover:border-brand-700'
-                                }`}
-                        >
-                            <input
-                                type="radio"
-                                name="session_mode"
-                                value="full"
-                                checked={mode === 'full'}
-                                onChange={() => setMode('full')}
-                                className="sr-only"
-                            />
-                            <div className="flex items-start gap-4">
-                                <div className={`mt-0.5 p-2 rounded-xl shrink-0 ${mode === 'full' ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-                                    }`}>
-                                    <Play className="h-5 w-5" />
-                                </div>
-                                <div>
-                                    <h3 className={`font-semibold text-lg ${mode === 'full' ? 'text-brand-900 dark:text-brand-100' : 'text-slate-700 dark:text-slate-300'
+                    <div className="space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {/* Full Session Option */}
+                            <label
+                                className={`sm:col-span-2 block relative p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${mode === 'full'
+                                    ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20'
+                                    : 'border-slate-200 dark:border-slate-700 hover:border-brand-300 dark:hover:border-brand-700'
+                                    }`}
+                            >
+                                <input
+                                    type="radio"
+                                    name="session_mode"
+                                    value="full"
+                                    checked={mode === 'full'}
+                                    onChange={() => setMode('full')}
+                                    className="sr-only"
+                                />
+                                <div className="flex items-start gap-3">
+                                    <div className={`mt-0.5 p-2 rounded-xl shrink-0 ${mode === 'full' ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
                                         }`}>
-                                        Full Session
-                                    </h3>
-                                    <p className={`text-sm mt-1 ${mode === 'full' ? 'text-brand-700 dark:text-brand-300/70' : 'text-slate-500'
-                                        }`}>
-                                        Review all {effectiveDueCount} cards that are due today{selectedTag ? ` in ${parseTagHierarchy(selectedTag).breadcrumbLabel}` : ''}. Best for keeping up with your daily goal.
-                                    </p>
-                                </div>
-                            </div>
-                        </label>
-
-                        {/* Short Session Option */}
-                        <label
-                            className={`block relative p-4 rounded-2xl border-2 cursor-pointer transition-all ${mode === 'short'
-                                ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
-                                : 'border-slate-200 dark:border-slate-700 hover:border-amber-300 dark:hover:border-amber-700'
-                                }`}
-                        >
-                            <input
-                                type="radio"
-                                name="session_mode"
-                                value="short"
-                                checked={mode === 'short'}
-                                onChange={() => setMode('short')}
-                                className="sr-only"
-                            />
-                            <div className="flex items-start gap-4">
-                                <div className={`mt-0.5 p-2 rounded-xl shrink-0 ${mode === 'short' ? 'bg-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-                                    }`}>
-                                    <Zap className="h-5 w-5" />
-                                </div>
-                                <div className="flex-1">
-                                    <h3 className={`font-semibold text-lg ${mode === 'short' ? 'text-amber-900 dark:text-amber-100' : 'text-slate-700 dark:text-slate-300'
-                                        }`}>
-                                        Short Burst
-                                    </h3>
-                                    <p className={`text-sm mt-1 mb-3 ${mode === 'short' ? 'text-amber-700 dark:text-amber-300/70' : 'text-slate-500'
-                                        }`}>
-                                        A quick session prioritizing new words. Perfect for when you're short on time.
-                                    </p>
-
-                                    {/* Count selector - only visible when short mode is selected */}
-                                    <AnimatePresence>
-                                        {mode === 'short' && (
-                                            <motion.div
-                                                initial={{ opacity: 0, height: 0 }}
-                                                animate={{ opacity: 1, height: 'auto' }}
-                                                exit={{ opacity: 0, height: 0 }}
-                                                className="overflow-hidden"
-                                            >
-                                                <div className="flex items-center gap-3 bg-white dark:bg-slate-800 p-2 rounded-xl border border-amber-200 dark:border-amber-800/50" onClick={e => e.stopPropagation()}>
-                                                    <span className="text-sm font-medium text-slate-600 dark:text-slate-400 ml-2">Cards:</span>
-                                                    <input
-                                                        type="range"
-                                                        aria-label="Number of cards"
-                                                        min={sliderMin}
-                                                        max={sliderMax}
-                                                        step={sliderStep}
-                                                        value={effectiveCount || sliderMin}
-                                                        onChange={(e) => setCount(Number(e.target.value))}
-                                                        className="flex-1 accent-amber-500"
-                                                    />
-                                                    <span className="text-sm font-bold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/50 px-3 py-1 rounded-lg w-12 text-center">
-                                                        {effectiveCount}
-                                                    </span>
-                                                </div>
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-                                </div>
-                            </div>
-                        </label>
-
-                        {/* Multiple-Choice Quiz Option */}
-                        <label
-                            className={`block relative p-4 rounded-2xl border-2 cursor-pointer transition-all ${mode === 'quiz'
-                                ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
-                                : 'border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-700'
-                                }`}
-                        >
-                            <input
-                                type="radio"
-                                name="session_mode"
-                                value="quiz"
-                                checked={mode === 'quiz'}
-                                onChange={() => setMode('quiz')}
-                                className="sr-only"
-                            />
-                            <div className="flex items-start gap-4">
-                                <div className={`mt-0.5 p-2 rounded-xl shrink-0 ${mode === 'quiz' ? 'bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-                                    }`}>
-                                    <ListChecks className="h-5 w-5" />
-                                </div>
-                                <div className="flex-1">
-                                    <h3 className={`font-semibold text-lg ${mode === 'quiz' ? 'text-indigo-900 dark:text-indigo-100' : 'text-slate-700 dark:text-slate-300'
-                                        }`}>
-                                        Multiple-Choice Quiz
-                                    </h3>
-                                    <p className={`text-sm mt-1 mb-3 ${mode === 'quiz' ? 'text-indigo-700 dark:text-indigo-300/70' : 'text-slate-500'
-                                        }`}>
-                                        Rapid-fire 4-option quiz using definitions from your deck. Great for active recall testing.
-                                    </p>
-
-                                    <AnimatePresence>
-                                        {mode === 'quiz' && (
-                                            <motion.div
-                                                initial={{ opacity: 0, height: 0 }}
-                                                animate={{ opacity: 1, height: 'auto' }}
-                                                exit={{ opacity: 0, height: 0 }}
-                                                className="overflow-hidden"
-                                            >
-                                                <div className="flex items-center gap-3 bg-white dark:bg-slate-800 p-2 rounded-xl border border-indigo-200 dark:border-indigo-800/50" onClick={e => e.stopPropagation()}>
-                                                    <span className="text-sm font-medium text-slate-600 dark:text-slate-400 ml-2">Questions:</span>
-                                                    <input
-                                                        type="range"
-                                                        aria-label="Number of quiz questions"
-                                                        min={sliderMin}
-                                                        max={sliderMax}
-                                                        step={sliderStep}
-                                                        value={effectiveCount || sliderMin}
-                                                        onChange={(e) => setCount(Number(e.target.value))}
-                                                        className="flex-1 accent-indigo-500"
-                                                    />
-                                                    <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-100 dark:bg-indigo-900/50 px-3 py-1 rounded-lg w-12 text-center">
-                                                        {effectiveCount}
-                                                    </span>
-                                                </div>
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-                                </div>
-                            </div>
-                        </label>
-
-                        {/* Cloze (Fill-in-the-Blank) Option */}
-                        <label
-                            data-testid="session-mode-cloze"
-                            className={`block relative p-4 rounded-2xl border-2 cursor-pointer transition-all ${mode === 'cloze'
-                                ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20'
-                                : 'border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-700'
-                                }`}
-                        >
-                            <input
-                                type="radio"
-                                name="session_mode"
-                                value="cloze"
-                                checked={mode === 'cloze'}
-                                onChange={() => setMode('cloze')}
-                                className="sr-only"
-                            />
-                            <div className="flex items-start gap-4">
-                                <div className={`mt-0.5 p-2 rounded-xl shrink-0 ${mode === 'cloze' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-                                    }`}>
-                                    <PenLine className="h-5 w-5" />
-                                </div>
-                                <div className="flex-1">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <h3 className={`font-semibold text-base sm:text-lg ${mode === 'cloze' ? 'text-emerald-900 dark:text-emerald-100' : 'text-slate-700 dark:text-slate-300'
+                                        <Play className="h-4 w-4" />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <h3 className={`font-semibold text-base ${mode === 'full' ? 'text-brand-900 dark:text-brand-100' : 'text-slate-700 dark:text-slate-300'
                                             }`}>
-                                            Fill-in-the-Blank
+                                            Full Session
                                         </h3>
-                                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">
-                                            {clozeReadyCount > 0 ? `${clozeReadyCount} sentences` : 'Definition cue'}
+                                        <p className={`text-xs sm:text-sm mt-0.5 leading-snug ${mode === 'full' ? 'text-brand-700 dark:text-brand-300/80' : 'text-slate-500 dark:text-slate-400'
+                                            }`}>
+                                            Review all {effectiveDueCount} {effectiveDueCount === 1 ? 'card' : 'cards'} due today{selectedTag ? ` in ${parseTagHierarchy(selectedTag).breadcrumbLabel}` : ''}. Best for keeping up with your daily goal.
+                                        </p>
+                                    </div>
+                                </div>
+                            </label>
+
+                            {/* Short Session Option */}
+                            <label
+                                className={`block relative p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${mode === 'short'
+                                    ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
+                                    : 'border-slate-200 dark:border-slate-700 hover:border-amber-300 dark:hover:border-amber-700'
+                                    }`}
+                            >
+                                <input
+                                    type="radio"
+                                    name="session_mode"
+                                    value="short"
+                                    checked={mode === 'short'}
+                                    onChange={() => setMode('short')}
+                                    className="sr-only"
+                                />
+                                <div className="flex items-start gap-3">
+                                    <div className={`mt-0.5 p-2 rounded-xl shrink-0 ${mode === 'short' ? 'bg-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                                        }`}>
+                                        <Zap className="h-4 w-4" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <h3 className={`font-semibold text-base ${mode === 'short' ? 'text-amber-900 dark:text-amber-100' : 'text-slate-700 dark:text-slate-300'
+                                            }`}>
+                                            Short Burst
+                                        </h3>
+                                        <p className={`text-xs mt-0.5 leading-snug ${mode === 'short' ? 'text-amber-700 dark:text-amber-300/80' : 'text-slate-500 dark:text-slate-400'
+                                            }`}>
+                                            Quick flip session prioritizing new words.
+                                        </p>
+                                    </div>
+                                </div>
+                            </label>
+
+                            {/* Multiple-Choice Quiz Option */}
+                            <label
+                                className={`block relative p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${mode === 'quiz'
+                                    ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
+                                    : 'border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-700'
+                                    }`}
+                            >
+                                <input
+                                    type="radio"
+                                    name="session_mode"
+                                    value="quiz"
+                                    checked={mode === 'quiz'}
+                                    onChange={() => setMode('quiz')}
+                                    className="sr-only"
+                                />
+                                <div className="flex items-start gap-3">
+                                    <div className={`mt-0.5 p-2 rounded-xl shrink-0 ${mode === 'quiz' ? 'bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                                        }`}>
+                                        <ListChecks className="h-4 w-4" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <h3 className={`font-semibold text-base ${mode === 'quiz' ? 'text-indigo-900 dark:text-indigo-100' : 'text-slate-700 dark:text-slate-300'
+                                            }`}>
+                                            Multiple-Choice Quiz
+                                        </h3>
+                                        <p className={`text-xs mt-0.5 leading-snug ${mode === 'quiz' ? 'text-indigo-700 dark:text-indigo-300/80' : 'text-slate-500 dark:text-slate-400'
+                                            }`}>
+                                            Rapid-fire 4-option active recall quiz.
+                                        </p>
+                                    </div>
+                                </div>
+                            </label>
+
+                            {/* Cloze (Fill-in-the-Blank) Option */}
+                            <label
+                                data-testid="session-mode-cloze"
+                                className={`block relative p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${mode === 'cloze'
+                                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20'
+                                    : 'border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-700'
+                                    }`}
+                            >
+                                <input
+                                    type="radio"
+                                    name="session_mode"
+                                    value="cloze"
+                                    checked={mode === 'cloze'}
+                                    onChange={() => setMode('cloze')}
+                                    className="sr-only"
+                                />
+                                <div className="flex items-start gap-3">
+                                    <div className={`mt-0.5 p-2 rounded-xl shrink-0 ${mode === 'cloze' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                                        }`}>
+                                        <PenLine className="h-4 w-4" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                                            <h3 className={`font-semibold text-base ${mode === 'cloze' ? 'text-emerald-900 dark:text-emerald-100' : 'text-slate-700 dark:text-slate-300'
+                                                }`}>
+                                                Fill-in-the-Blank
+                                            </h3>
+                                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">
+                                                {clozeReadyCount > 0 ? `${clozeReadyCount} ${clozeReadyCount === 1 ? 'sentence' : 'sentences'}` : 'Definition cue'}
+                                            </span>
+                                        </div>
+                                        <p className={`text-xs mt-0.5 leading-snug ${mode === 'cloze' ? 'text-emerald-700 dark:text-emerald-300/80' : 'text-slate-500 dark:text-slate-400'
+                                            }`}>
+                                            Type the missing word from context sentences.
+                                        </p>
+                                    </div>
+                                </div>
+                            </label>
+
+                            {/* Listening Recall Option */}
+                            <label
+                                data-testid="session-mode-listening"
+                                className={`block relative p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${mode === 'listening'
+                                    ? 'border-sky-500 bg-sky-50 dark:bg-sky-900/20'
+                                    : 'border-slate-200 dark:border-slate-700 hover:border-sky-300 dark:hover:border-sky-700'
+                                    }`}
+                            >
+                                <input
+                                    type="radio"
+                                    name="session_mode"
+                                    value="listening"
+                                    checked={mode === 'listening'}
+                                    onChange={() => setMode('listening')}
+                                    className="sr-only"
+                                />
+                                <div className="flex items-start gap-3">
+                                    <div className={`mt-0.5 p-2 rounded-xl shrink-0 ${mode === 'listening' ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                                        }`}>
+                                        <Headphones className="h-4 w-4" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <h3 className={`font-semibold text-base ${mode === 'listening' ? 'text-sky-900 dark:text-sky-100' : 'text-slate-700 dark:text-slate-300'
+                                            }`}>
+                                            Listening Recall
+                                        </h3>
+                                        <p className={`text-xs mt-0.5 leading-snug ${mode === 'listening' ? 'text-sky-700 dark:text-sky-300/80' : 'text-slate-500 dark:text-slate-400'
+                                            }`}>
+                                            Hear pronunciation first before revealing.
+                                        </p>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        {/* Shared session size slider for all non-full modes */}
+                        <AnimatePresence>
+                            {mode !== 'full' && effectiveDueCount > 0 && (
+                                <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    className="overflow-hidden"
+                                >
+                                    <div
+                                        className={`flex items-center gap-3 bg-slate-50 dark:bg-slate-900/50 p-2.5 rounded-xl border ${
+                                            mode === 'short'
+                                                ? 'border-amber-200 dark:border-amber-800/50'
+                                                : mode === 'quiz'
+                                                    ? 'border-indigo-200 dark:border-indigo-800/50'
+                                                    : mode === 'cloze'
+                                                        ? 'border-emerald-200 dark:border-emerald-800/50'
+                                                        : 'border-sky-200 dark:border-sky-800/50'
+                                        }`}
+                                    >
+                                        <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 ml-1">
+                                            {mode === 'quiz' ? 'Questions:' : 'Cards:'}
+                                        </span>
+                                        <input
+                                            type="range"
+                                            aria-label={
+                                                mode === 'quiz'
+                                                    ? 'Number of quiz questions'
+                                                    : mode === 'cloze'
+                                                        ? 'Number of cloze cards'
+                                                        : mode === 'listening'
+                                                            ? 'Number of listening cards'
+                                                            : 'Number of cards'
+                                            }
+                                            min={sliderMin}
+                                            max={sliderMax}
+                                            step={sliderStep}
+                                            value={effectiveCount || sliderMin}
+                                            onChange={(e) => setCount(Number(e.target.value))}
+                                            className={`flex-1 ${
+                                                mode === 'short'
+                                                    ? 'accent-amber-500'
+                                                    : mode === 'quiz'
+                                                        ? 'accent-indigo-500'
+                                                        : mode === 'cloze'
+                                                            ? 'accent-emerald-600'
+                                                            : 'accent-sky-600'
+                                            }`}
+                                        />
+                                        <span
+                                            className={`text-xs sm:text-sm font-bold px-3 py-1 rounded-lg w-12 text-center ${
+                                                mode === 'short'
+                                                    ? 'text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/50'
+                                                    : mode === 'quiz'
+                                                        ? 'text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-900/50'
+                                                        : mode === 'cloze'
+                                                            ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/50'
+                                                            : 'text-sky-700 dark:text-sky-300 bg-sky-100 dark:bg-sky-900/50'
+                                            }`}
+                                        >
+                                            {effectiveCount}
                                         </span>
                                     </div>
-                                    <p className={`text-sm mt-1 ${mode === 'cloze' ? 'mb-3 text-emerald-700 dark:text-emerald-300/80' : 'text-slate-500'
-                                        }`}>
-                                        Type the missing word from real book &amp; example sentences to build active recall.
-                                    </p>
-
-                                    <AnimatePresence>
-                                        {mode === 'cloze' && effectiveDueCount > 0 && (
-                                            <motion.div
-                                                initial={{ opacity: 0, height: 0 }}
-                                                animate={{ opacity: 1, height: 'auto' }}
-                                                exit={{ opacity: 0, height: 0 }}
-                                                className="overflow-hidden"
-                                            >
-                                                <div className="flex items-center gap-3 bg-white dark:bg-slate-800 p-2 rounded-xl border border-emerald-200 dark:border-emerald-800/50" onClick={e => e.stopPropagation()}>
-                                                    <span className="text-sm font-medium text-slate-600 dark:text-slate-400 ml-2">Cards:</span>
-                                                    <input
-                                                        type="range"
-                                                        aria-label="Number of cloze cards"
-                                                        min={sliderMin}
-                                                        max={sliderMax}
-                                                        step={sliderStep}
-                                                        value={effectiveCount || sliderMin}
-                                                        onChange={(e) => setCount(Number(e.target.value))}
-                                                        className="flex-1 accent-emerald-600"
-                                                    />
-                                                    <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/50 px-3 py-1 rounded-lg w-12 text-center">
-                                                        {effectiveCount}
-                                                    </span>
-                                                </div>
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-                                </div>
-                            </div>
-                        </label>
-
-                        {/* Listening Recall Option */}
-                        <label
-                            data-testid="session-mode-listening"
-                            className={`block relative p-4 rounded-2xl border-2 cursor-pointer transition-all ${mode === 'listening'
-                                ? 'border-sky-500 bg-sky-50 dark:bg-sky-900/20'
-                                : 'border-slate-200 dark:border-slate-700 hover:border-sky-300 dark:hover:border-sky-700'
-                                }`}
-                        >
-                            <input
-                                type="radio"
-                                name="session_mode"
-                                value="listening"
-                                checked={mode === 'listening'}
-                                onChange={() => setMode('listening')}
-                                className="sr-only"
-                            />
-                            <div className="flex items-start gap-4">
-                                <div className={`mt-0.5 p-2 rounded-xl shrink-0 ${mode === 'listening' ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
-                                    }`}>
-                                    <Headphones className="h-5 w-5" />
-                                </div>
-                                <div className="flex-1">
-                                    <h3 className={`font-semibold text-base sm:text-lg ${mode === 'listening' ? 'text-sky-900 dark:text-sky-100' : 'text-slate-700 dark:text-slate-300'
-                                        }`}>
-                                        Listening Recall
-                                    </h3>
-                                    <p className={`text-sm mt-1 ${mode === 'listening' ? 'mb-3 text-sky-700 dark:text-sky-300/80' : 'text-slate-500'
-                                        }`}>
-                                        Hear pronunciation first without seeing the spelling — train your ear before revealing.
-                                    </p>
-
-                                    <AnimatePresence>
-                                        {mode === 'listening' && effectiveDueCount > 0 && (
-                                            <motion.div
-                                                initial={{ opacity: 0, height: 0 }}
-                                                animate={{ opacity: 1, height: 'auto' }}
-                                                exit={{ opacity: 0, height: 0 }}
-                                                className="overflow-hidden"
-                                            >
-                                                <div className="flex items-center gap-3 bg-white dark:bg-slate-800 p-2 rounded-xl border border-sky-200 dark:border-sky-800/50" onClick={e => e.stopPropagation()}>
-                                                    <span className="text-sm font-medium text-slate-600 dark:text-slate-400 ml-2">Cards:</span>
-                                                    <input
-                                                        type="range"
-                                                        aria-label="Number of listening cards"
-                                                        min={sliderMin}
-                                                        max={sliderMax}
-                                                        step={sliderStep}
-                                                        value={effectiveCount || sliderMin}
-                                                        onChange={(e) => setCount(Number(e.target.value))}
-                                                        className="flex-1 accent-sky-600"
-                                                    />
-                                                    <span className="text-sm font-bold text-sky-700 dark:text-sky-400 bg-sky-100 dark:bg-sky-900/50 px-3 py-1 rounded-lg w-12 text-center">
-                                                        {effectiveCount}
-                                                    </span>
-                                                </div>
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-                                </div>
-                            </div>
-                        </label>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
 
                         {/* Hardest Words Filter Toggle */}
                         {hardestDueCards.length > 0 && (
                             <label
                                 data-testid="session-hardest-toggle"
-                                className={`flex items-center justify-between gap-3 p-3.5 rounded-2xl border cursor-pointer transition-colors ${
+                                className={`flex items-center justify-between gap-3 p-3 rounded-2xl border cursor-pointer transition-colors ${
                                     onlyHardest
                                         ? 'bg-rose-50 dark:bg-rose-900/20 border-rose-300 dark:border-rose-700'
                                         : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-700 hover:border-rose-300'

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 
 export const DAILY_GOAL_OPTIONS = [5, 10, 20, 30] as const;
 export type DailyGoalOption = (typeof DAILY_GOAL_OPTIONS)[number];
@@ -23,9 +23,11 @@ export const useDailyGoal = () => {
     }
     return 10;
   });
+  const dailyGoalRef = useRef<number>(dailyGoal);
 
   const setDailyGoal = useCallback((nextGoal: number) => {
     const normalized = normalizeGoal(nextGoal);
+    dailyGoalRef.current = normalized;
     setDailyGoalState(normalized);
     try {
       localStorage.setItem(DAILY_GOAL_KEY, String(normalized));
@@ -34,5 +36,18 @@ export const useDailyGoal = () => {
     }
   }, []);
 
-  return { dailyGoal, setDailyGoal };
+  const applyIncomingDailyGoal = useCallback((incomingGoal?: number) => {
+    if (typeof incomingGoal !== 'number' || !Number.isFinite(incomingGoal)) return;
+    const normalized = normalizeGoal(incomingGoal);
+    if (normalized === dailyGoalRef.current) return;
+    dailyGoalRef.current = normalized;
+    setDailyGoalState(normalized);
+    try {
+      localStorage.setItem(DAILY_GOAL_KEY, String(normalized));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  return { dailyGoal, dailyGoalRef, setDailyGoal, applyIncomingDailyGoal };
 };

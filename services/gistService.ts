@@ -301,6 +301,7 @@ export const computeGistPayloadHash = (cloudData: CloudData): string => {
       cards: orderedCards,
       studyHistory: sortRecordKeys(cloudData.studyHistory),
       longestStreak: cloudData.longestStreak || 0,
+      ...(typeof cloudData.dailyGoal === 'number' ? { dailyGoal: cloudData.dailyGoal } : {}),
       deletedCards: sortRecordKeys(cloudData.deletedCards),
       languagePreference: cloudData.languagePreference || 'en',
       languagePreferenceUpdatedAt: cloudData.languagePreferenceUpdatedAt || 0,
@@ -544,6 +545,9 @@ const extractDeckFromGistObject = async (
       cards,
       studyHistory: parsed.studyHistory && typeof parsed.studyHistory === 'object' ? parsed.studyHistory : {},
       longestStreak: typeof parsed.longestStreak === 'number' ? parsed.longestStreak : 0,
+      ...(typeof parsed.dailyGoal === 'number' && Number.isFinite(parsed.dailyGoal) && parsed.dailyGoal >= 1 && parsed.dailyGoal <= 200
+        ? { dailyGoal: Math.round(parsed.dailyGoal) }
+        : {}),
       deletedCards: parsed.deletedCards && typeof parsed.deletedCards === 'object' ? parsed.deletedCards : {},
       ...(parsed.languagePreference === 'en' ||
       parsed.languagePreference === 'fa' ||
@@ -890,6 +894,7 @@ export const updateGistDeck = async (
       cards: cardParts[0] || [],
       studyHistory: cloudData.studyHistory || {},
       longestStreak: cloudData.longestStreak || 0,
+      ...(typeof cloudData.dailyGoal === 'number' ? { dailyGoal: cloudData.dailyGoal } : {}),
       deletedCards: cloudData.deletedCards || {},
       ...(cloudData.languagePreference ? { languagePreference: cloudData.languagePreference } : {}),
       ...(cloudData.languagePreferenceUpdatedAt

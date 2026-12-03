@@ -72,22 +72,39 @@ document.addEventListener('DOMContentLoaded', () => {
       'luminaPantryId',
       'luminaInlineLookupEnabled',
     ],
-    (result) => {
-      currentConfig = result || {};
-      const inlineEnabled = result.luminaInlineLookupEnabled !== false;
-      inlineToggleView.checked = inlineEnabled;
-      inlineToggleEdit.checked = inlineEnabled;
+    (syncResult) => {
+      const handleLoaded = (localResult) => {
+        const result = {
+          ...(syncResult || {}),
+          ...(localResult?.luminaGistToken ? { luminaGistToken: localResult.luminaGistToken } : {}),
+        };
+        if (!localResult?.luminaGistToken && syncResult?.luminaGistToken && chrome.storage?.local?.set) {
+          chrome.storage.local.set({ luminaGistToken: syncResult.luminaGistToken });
+          chrome.storage.sync.remove?.(['luminaGistToken']);
+        }
 
-      const hasGist = Boolean(result.luminaGistToken && result.luminaGistId);
-      const hasPantry = Boolean(result.luminaPantryId);
-      const provider =
-        result.luminaSyncProvider || (hasGist ? 'gist' : hasPantry ? 'pantry' : 'gist');
+        currentConfig = result;
+        const inlineEnabled = result.luminaInlineLookupEnabled !== false;
+        inlineToggleView.checked = inlineEnabled;
+        inlineToggleEdit.checked = inlineEnabled;
 
-      if ((provider === 'gist' && hasGist) || (provider === 'pantry' && hasPantry)) {
-        showViewMode(provider, result);
+        const hasGist = Boolean(result.luminaGistToken && result.luminaGistId);
+        const hasPantry = Boolean(result.luminaPantryId);
+        const provider =
+          result.luminaSyncProvider || (hasGist ? 'gist' : hasPantry ? 'pantry' : 'gist');
+
+        if ((provider === 'gist' && hasGist) || (provider === 'pantry' && hasPantry)) {
+          showViewMode(provider, result);
+        } else {
+          setProviderTab(provider);
+          showEditMode(false);
+        }
+      };
+
+      if (chrome.storage?.local?.get) {
+        chrome.storage.local.get(['luminaGistToken'], handleLoaded);
       } else {
-        setProviderTab(provider);
-        showEditMode(false);
+        handleLoaded({});
       }
     }
   );
@@ -118,17 +135,24 @@ document.addEventListener('DOMContentLoaded', () => {
           throw new Error(`Could not verify Gist (${res.status}). Check your token and Gist ID.`);
         }
 
-        const nextConfig = {
+        const syncConfig = {
           luminaSyncProvider: 'gist',
-          luminaGistToken: token,
           luminaGistId: gistId,
           luminaInlineLookupEnabled: inlineEnabled,
         };
-        chrome.storage.sync.set(nextConfig, () => {
-          currentConfig = { ...currentConfig, ...nextConfig };
+        const finishSave = () => {
+          currentConfig = { ...currentConfig, ...syncConfig, luminaGistToken: token };
           showStatus('Verified & Connected to GitHub Gist!', 'success');
           showViewMode('gist', currentConfig);
-        });
+        };
+        chrome.storage.sync.remove?.(['luminaGistToken']);
+        if (chrome.storage?.local?.set) {
+          chrome.storage.local.set({ luminaGistToken: token }, () => {
+            chrome.storage.sync.set(syncConfig, finishSave);
+          });
+        } else {
+          chrome.storage.sync.set({ ...syncConfig, luminaGistToken: token }, finishSave);
+        }
       } else {
         const newId = pantryIdInput.value.trim();
         if (!newId) {

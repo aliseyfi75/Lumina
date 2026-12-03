@@ -19,6 +19,7 @@ interface PullCheckpoint {
   chunkCount: number;
   studyHistory: Record<string, number>;
   longestStreak: number;
+  dailyGoal?: number;
   deletedCards: Record<string, number>;
   languagePreference?: MeaningLanguagePreference;
   languagePreferenceUpdatedAt?: number;
@@ -456,6 +457,7 @@ const sanitizeCardsForCloud = (cards: Flashcard[]): Flashcard[] =>
     if (card.easinessFactor && card.easinessFactor !== 2.5) clean.easinessFactor = card.easinessFactor;
     if (card.nextReviewDate) clean.nextReviewDate = card.nextReviewDate;
     if (card.lastQuality) clean.lastQuality = card.lastQuality;
+    if (card.missCount) clean.missCount = card.missCount;
     if (card.statusUpdatedAt) clean.statusUpdatedAt = card.statusUpdatedAt;
     if (card.updatedAt) clean.updatedAt = card.updatedAt;
     return clean;
@@ -694,6 +696,9 @@ export const getDeck = async (
         chunkCount,
         studyHistory: data.studyHistory || {},
         longestStreak: data.longestStreak || 0,
+        ...(typeof data.dailyGoal === 'number' && Number.isFinite(data.dailyGoal) && data.dailyGoal >= 1 && data.dailyGoal <= 200
+          ? { dailyGoal: Math.round(data.dailyGoal) }
+          : {}),
         deletedCards: data.deletedCards || {},
         ...(data.languagePreference === 'en' || data.languagePreference === 'fa' || data.languagePreference === 'both'
           ? { languagePreference: data.languagePreference }
@@ -874,6 +879,7 @@ export const getDeck = async (
       cards: allCards,
       studyHistory: activeCheckpoint.studyHistory,
       longestStreak: activeCheckpoint.longestStreak,
+      ...(activeCheckpoint.dailyGoal !== undefined ? { dailyGoal: activeCheckpoint.dailyGoal } : {}),
       deletedCards: activeCheckpoint.deletedCards,
       languagePreference: activeCheckpoint.languagePreference,
       languagePreferenceUpdatedAt: activeCheckpoint.languagePreferenceUpdatedAt,
@@ -1225,6 +1231,7 @@ const pushDeckWithChunkLimit = async (
     cards: orderedCards,
     studyHistory: cloudData.studyHistory,
     longestStreak: cloudData.longestStreak,
+    ...(typeof cloudData.dailyGoal === 'number' ? { dailyGoal: cloudData.dailyGoal } : {}),
     deletedCards: cloudData.deletedCards,
     ...(cloudData.languagePreference ? { languagePreference: cloudData.languagePreference } : {}),
     ...(cloudData.languagePreferenceUpdatedAt
@@ -1468,6 +1475,7 @@ const pushDeckWithChunkLimit = async (
       cards: allChunks[0],
       studyHistory: cloudData.studyHistory,
       longestStreak: cloudData.longestStreak,
+      ...(typeof cloudData.dailyGoal === 'number' ? { dailyGoal: cloudData.dailyGoal } : {}),
       deletedCards: cloudData.deletedCards,
       ...(cloudData.languagePreference ? { languagePreference: cloudData.languagePreference } : {}),
       ...(cloudData.languagePreferenceUpdatedAt

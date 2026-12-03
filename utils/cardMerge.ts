@@ -128,13 +128,19 @@ export const mergeTwoFlashcards = (
       existing.createdAt || Date.now(),
       inc.createdAt || Date.now()
     ),
-    // Atomic SRS state from srsWinner (never leaks stale `repetition` from fallback when reset to 0)
+    // Atomic SRS state from srsWinner (never leaks stale `repetition` or future `nextReviewDate` when reset to New)
     status: resolvedStatus,
     repetition: resolvedRepetition,
     interval: srsWinner.interval,
     easinessFactor: srsWinner.easinessFactor,
-    nextReviewDate: srsWinner.nextReviewDate ?? srsFallback.nextReviewDate,
+    nextReviewDate:
+      resolvedStatus === FlashcardStatus.New && resolvedRepetition === 0
+        ? srsWinner.nextReviewDate
+        : srsWinner.nextReviewDate ?? srsFallback.nextReviewDate,
     lastQuality: srsWinner.lastQuality,
+    ...(Math.max(existing.missCount ?? 0, inc.missCount ?? 0) > 0
+      ? { missCount: Math.max(existing.missCount ?? 0, inc.missCount ?? 0) }
+      : {}),
     lastReviewed: resolvedLastReviewed,
     ...(resolvedStatusUpdatedAt !== undefined ? { statusUpdatedAt: resolvedStatusUpdatedAt } : {}),
     updatedAt:

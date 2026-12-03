@@ -63,7 +63,12 @@
     removeTooltip();
     hostEl = document.createElement('div');
     hostEl.id = HOST_ID;
-    const top = Math.min(window.innerHeight - 16, rect.bottom + 8);
+    const estimatedHeight = 190;
+    const spaceBelow = window.innerHeight - rect.bottom - 12;
+    const placeAbove = spaceBelow < estimatedHeight && rect.top > estimatedHeight;
+    const top = placeAbove
+      ? Math.max(12, rect.top - estimatedHeight - 8)
+      : Math.max(12, Math.min(window.innerHeight - 120, rect.bottom + 8));
     const left = Math.max(12, Math.min(window.innerWidth - 312, rect.left));
     hostEl.style.position = 'fixed';
     hostEl.style.top = `${top}px`;
@@ -131,11 +136,13 @@
       shadowRoot.innerHTML = `${styles}<div class="card"><div class="header"><span class="word">${escapeHtml(state.word)}</span><button class="close" aria-label="Close">×</button></div><div class="def">${escapeHtml(state.error)}</div></div>`;
     } else {
       const entry = state.entry;
-      const btnText = state.saved
-        ? 'Saved to Lumina ✓'
-        : state.saving
-          ? 'Saving...'
-          : 'Save to Lumina';
+      const btnText = state.statusLabel
+        ? state.statusLabel
+        : state.saved
+          ? 'Saved to Lumina ✓'
+          : state.saving
+            ? 'Saving...'
+            : 'Save to Lumina';
       shadowRoot.innerHTML = `${styles}
         <div class="card">
           <div class="header">
@@ -149,14 +156,14 @@
           <div class="def">${escapeHtml(entry.mainDefinition)}</div>
           ${activeContext ? `<div class="context">“${escapeHtml(activeContext)}”</div>` : ''}
           <div class="actions">
-            <button class="save-btn" ${state.saving || state.saved ? 'disabled' : ''}>${btnText}</button>
+            <button class="save-btn" ${state.saving || state.saved || state.statusLabel ? 'disabled' : ''}>${escapeHtml(btnText)}</button>
             <span class="brand">Lumina</span>
           </div>
         </div>
       `;
 
       const saveBtn = shadowRoot.querySelector('.save-btn');
-      if (saveBtn && !state.saving && !state.saved) {
+      if (saveBtn && !state.saving && !state.saved && !state.statusLabel) {
         saveBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           renderCard({ ...state, saving: true });
@@ -168,9 +175,23 @@
               sourceDomain: window.location.hostname,
             },
             (res) => {
-              if (res?.ok) {
+              if (chrome.runtime.lastError) {
+                renderCard({ ...state, saving: false, error: 'Extension reloaded — please try again.' });
+                return;
+              }
+              const resultStatus = res?.result?.status;
+              if (res?.ok && resultStatus === 'added') {
                 renderCard({ ...state, saving: false, saved: true });
                 setTimeout(removeTooltip, 1400);
+              } else if (res?.ok && resultStatus === 'duplicate') {
+                renderCard({ ...state, saving: false, saved: true, statusLabel: 'Already in Deck ✓' });
+                setTimeout(removeTooltip, 1600);
+              } else if (res?.ok && resultStatus === 'unconfigured') {
+                renderCard({
+                  ...state,
+                  saving: false,
+                  error: 'Connect GitHub Gist or Pantry in the Lumina extension popup first.',
+                });
               } else {
                 renderCard({ ...state, saving: false, error: res?.error || 'Could not save word.' });
               }
@@ -207,6 +228,10 @@
 
     chrome.runtime.sendMessage({ type: 'LUMINA_LOOKUP', word: text }, (res) => {
       if (activeWord !== text) return;
+      if (chrome.runtime.lastError) {
+        renderCard({ word: text, error: 'Extension unavailable — please refresh the page.' });
+        return;
+      }
       if (res?.ok && res.entry) {
         renderCard({ entry: res.entry, saving: false, saved: false });
       } else {
@@ -226,4 +251,12 @@
       removeTooltip();
     }
   });
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (hostEl) removeTooltip();
+    },
+    { passive: true }
+  );
 })();

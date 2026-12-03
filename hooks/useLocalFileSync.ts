@@ -23,6 +23,8 @@ interface UseLocalFileSyncParams {
   setStudyHistory: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   longestStreak: number;
   setLongestStreak: React.Dispatch<React.SetStateAction<number>>;
+  dailyGoal?: number;
+  applyIncomingDailyGoal?: (goal?: number) => void;
   deletedCards: Map<string, number>;
   prunedDeletedCards: () => Record<string, number>;
   languagePreference: MeaningLanguagePreference;
@@ -49,6 +51,8 @@ export const useLocalFileSync = ({
   setStudyHistory,
   longestStreak,
   setLongestStreak,
+  dailyGoal,
+  applyIncomingDailyGoal,
   deletedCards,
   prunedDeletedCards,
   languagePreference,
@@ -72,6 +76,7 @@ export const useLocalFileSync = ({
           cards,
           studyHistory,
           longestStreak,
+          ...(dailyGoal !== undefined ? { dailyGoal } : {}),
           deletedCards: prunedDeletedCards(),
           languagePreference,
           languagePreferenceUpdatedAt,
@@ -87,6 +92,7 @@ export const useLocalFileSync = ({
     cards,
     studyHistory,
     longestStreak,
+    dailyGoal,
     deletedCards,
     languagePreference,
     languagePreferenceUpdatedAt,
@@ -120,7 +126,10 @@ export const useLocalFileSync = ({
             loadedData.languagePreferenceUpdatedAt
           );
         }
-        if (loadedData.cards.length > 0) {
+        if (loadedData.dailyGoal !== undefined) {
+          applyIncomingDailyGoal?.(loadedData.dailyGoal);
+        }
+        if (loadedData.cards.length > 0 || Object.keys(loadedData.deletedCards ?? {}).length > 0) {
           performMerge(loadedData.cards, loadedData.deletedCards ?? {});
         }
         if (loadedData.studyHistory) {
@@ -145,6 +154,7 @@ export const useLocalFileSync = ({
     }
     return false;
   }, [
+    applyIncomingDailyGoal,
     applyIncomingLanguagePreference,
     mergeHistoryRecords,
     performMerge,
@@ -182,6 +192,7 @@ export const useLocalFileSync = ({
         cards,
         studyHistory,
         longestStreak,
+        ...(dailyGoal !== undefined ? { dailyGoal } : {}),
         deletedCards: prunedDeletedCards(),
         languagePreference,
         languagePreferenceUpdatedAt,
@@ -192,6 +203,7 @@ export const useLocalFileSync = ({
     }
   }, [
     cards,
+    dailyGoal,
     fileHandle,
     languagePreference,
     languagePreferenceUpdatedAt,

@@ -209,19 +209,32 @@ function handleAddToLumina(word, options = {}) {
   return task;
 }
 
-async function readGistFileJson(fileObj) {
+async function readGistFileJson(fileObj, options = {}) {
+  const strict = options.strict !== false;
   if (!fileObj) return null;
   let content = fileObj.content;
   if ((!content || fileObj.truncated) && fileObj.raw_url) {
     const rawRes = await fetch(fileObj.raw_url);
-    if (rawRes.ok) {
-      content = await rawRes.text();
+    if (!rawRes.ok) {
+      if (strict) {
+        throw new Error(`Failed to fetch full Gist file (${rawRes.status}). Aborting to protect existing deck.`);
+      }
+      return null;
     }
+    content = await rawRes.text();
   }
-  if (!content) return null;
+  if (!content) {
+    if (strict && fileObj.truncated) {
+      throw new Error("Truncated Gist file could not be downloaded. Aborting to protect existing deck.");
+    }
+    return null;
+  }
   try {
     return JSON.parse(content);
   } catch {
+    if (strict) {
+      throw new Error("Could not parse existing Gist JSON. Aborting to protect existing deck.");
+    }
     return null;
   }
 }
@@ -256,7 +269,9 @@ async function syncCardToGist(newCard, rawToken, rawGistId, now) {
     Object.keys(files).find((name) => name.endsWith(".json")) ||
     GIST_FILENAME;
 
-  const primaryData = (await readGistFileJson(files[targetFilename])) || {};
+  const primaryData = files[targetFilename]
+    ? (await readGistFileJson(files[targetFilename], { strict: true })) || {}
+    : {};
   const primaryCards = Array.isArray(primaryData.cards) ? primaryData.cards : [];
 
   // Also check any overflow part files for duplicates
@@ -265,7 +280,7 @@ async function syncCardToGist(newCard, rawToken, rawGistId, now) {
     .filter((name) => name.startsWith(GIST_PART_PREFIX) && name.endsWith(".json"))
     .sort();
   for (const partName of partFilenames) {
-    const partData = await readGistFileJson(files[partName]);
+    const partData = await readGistFileJson(files[partName], { strict: false });
     if (Array.isArray(partData?.cards)) {
       allExistingCards.push(...partData.cards);
     }
@@ -448,12 +463,29 @@ async function syncCardToPantry(newCard, rawPantryId, now) {
 async function executeAddToLumina(word, options = {}) {
   try {
     // A. Retrieve Sync Provider Config (GitHub Gist or Pantry)
-    const storage = await chrome.storage.sync.get([
-      "luminaSyncProvider",
-      "luminaGistToken",
-      "luminaGistId",
-      "luminaPantryId",
+    const [syncStorage, localStorageData] = await Promise.all([
+      chrome.storage.sync.get([
+        "luminaSyncProvider",
+        "luminaGistToken",
+        "luminaGistId",
+        "luminaPantryId",
+      ]),
+      chrome.storage?.local?.get
+        ? chrome.storage.local.get(["luminaGistToken"])
+        : Promise.resolve({}),
     ]);
+
+    const resolvedGistToken = localStorageData?.luminaGistToken || syncStorage.luminaGistToken;
+    // Silently migrate legacy synced PAT to local-only storage when available
+    if (!localStorageData?.luminaGistToken && syncStorage.luminaGistToken && chrome.storage?.local?.set) {
+      chrome.storage.local.set({ luminaGistToken: syncStorage.luminaGistToken }).catch?.(() => {});
+      chrome.storage.sync.remove?.(["luminaGistToken"]).catch?.(() => {});
+    }
+
+    const storage = {
+      ...syncStorage,
+      luminaGistToken: resolvedGistToken,
+    };
 
     const useGist =
       storage.luminaSyncProvider === "gist" ||

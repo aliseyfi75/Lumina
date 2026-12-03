@@ -249,6 +249,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const [query, setQuery] = useState('');
     const [suggestions, setSuggestions] = useState<string[]>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
+    const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
     const [isSearching, setIsSearching] = useState(false);
     const [isBookPrepOpen, setIsBookPrepOpen] = useState(false);
     const [bookToDelete, setBookToDelete] = useState<{ tag: string; title: string; count: number } | null>(null);
@@ -346,6 +347,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 if (isActive) {
                     setSuggestions([]);
                     setShowSuggestions(false);
+                    setActiveSuggestionIndex(-1);
                 }
                 return;
             }
@@ -353,6 +355,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             if (isActive && query.trim().toLowerCase() !== lastSearched.current.toLowerCase()) {
                 setSuggestions(words);
                 setShowSuggestions(words.length > 0);
+                setActiveSuggestionIndex(-1);
                 if (words.length > 0) {
                     prefetchWord(words[0]);
                     const exact = words.find(w => w.toLowerCase() === currentQuery.toLowerCase());
@@ -373,6 +376,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         const handleClickOutside = (e: MouseEvent) => {
             if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
                 setShowSuggestions(false);
+                setActiveSuggestionIndex(-1);
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
@@ -385,6 +389,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         if (!q) return;
         lastSearched.current = q;
         setShowSuggestions(false);
+        setActiveSuggestionIndex(-1);
         setIsSearching(true);
         await onQuickSearch(q);
         setIsSearching(false);
@@ -394,6 +399,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         lastSearched.current = word.trim();
         setQuery(word);
         setShowSuggestions(false);
+        setActiveSuggestionIndex(-1);
         setIsSearching(true);
         await onQuickSearch(word);
         setIsSearching(false);
@@ -515,7 +521,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12 sm:pb-16">
 
                     {/* ── Hero / Search ───────────────────────────────────────────────── */}
-                    <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 dark:from-slate-700 dark:via-slate-800 dark:to-slate-700 dark:border dark:border-slate-600/50 p-5 sm:p-8 md:p-12 text-white shadow-2xl shadow-brand-900/20 dark:shadow-slate-900/50">
+                    <div
+                        data-testid="dashboard-hero"
+                        className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 dark:from-slate-900 dark:via-brand-950/90 dark:to-slate-900 dark:border dark:border-brand-800/40 p-5 sm:p-8 md:p-12 text-white shadow-2xl shadow-brand-900/20 dark:shadow-slate-950/60"
+                    >
                         {/* Decorative blobs clipped to hero rounded corners without clipping autocomplete dropdown */}
                         <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl sm:rounded-3xl">
                             <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full bg-brand-500/10 blur-3xl" />
@@ -630,12 +639,41 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                     </div>
                                     <input
                                         type="text"
+                                        role="combobox"
+                                        aria-autocomplete="list"
+                                        aria-expanded={showSuggestions && suggestions.length > 0}
+                                        aria-controls="dashboard-search-suggestions"
+                                        aria-activedescendant={
+                                            showSuggestions && activeSuggestionIndex >= 0
+                                                ? `dashboard-suggestion-${activeSuggestionIndex}`
+                                                : undefined
+                                        }
                                         value={query}
                                         onChange={e => setQuery(e.target.value)}
                                         onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
                                         onKeyDown={(e) => {
                                             if (e.key === 'Escape') {
                                                 setShowSuggestions(false);
+                                                setActiveSuggestionIndex(-1);
+                                            } else if (e.key === 'ArrowDown' && suggestions.length > 0) {
+                                                e.preventDefault();
+                                                setShowSuggestions(true);
+                                                setActiveSuggestionIndex((prev) => {
+                                                    const next = (prev + 1) % suggestions.length;
+                                                    prefetchWord(suggestions[next]);
+                                                    return next;
+                                                });
+                                            } else if (e.key === 'ArrowUp' && suggestions.length > 0) {
+                                                e.preventDefault();
+                                                setShowSuggestions(true);
+                                                setActiveSuggestionIndex((prev) => {
+                                                    const next = prev <= 0 ? suggestions.length - 1 : prev - 1;
+                                                    prefetchWord(suggestions[next]);
+                                                    return next;
+                                                });
+                                            } else if (e.key === 'Enter' && showSuggestions && activeSuggestionIndex >= 0 && suggestions[activeSuggestionIndex]) {
+                                                e.preventDefault();
+                                                handleSuggestionClick(suggestions[activeSuggestionIndex]);
                                             }
                                         }}
                                         placeholder="Look up a word…"
@@ -646,7 +684,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                     <button
                                         type="submit"
                                         disabled={isSearching || !query.trim()}
-                                        className="absolute right-1.5 sm:right-2 top-1.5 sm:top-2 bottom-1.5 sm:bottom-2 bg-brand-500 hover:bg-brand-600 text-white px-3.5 sm:px-5 rounded-xl text-sm sm:text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                                        className="absolute right-1.5 sm:right-2 top-1.5 sm:top-2 bottom-1.5 sm:bottom-2 bg-brand-600 hover:bg-brand-500 text-white px-3.5 sm:px-5 rounded-xl text-sm sm:text-base font-medium disabled:bg-brand-600/60 disabled:text-white/80 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
                                     >
                                         {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Search'}
                                     </button>
@@ -655,18 +693,31 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                 {/* Autocomplete Dropdown */}
                                 {showSuggestions && suggestions.length > 0 && (
                                     <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-100 dark:border-slate-700 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150 z-30">
-                                        <ul>
-                                            {suggestions.map((word, i) => (
-                                                <li
-                                                    key={i}
-                                                    onMouseEnter={() => prefetchWord(word)}
-                                                    onClick={() => handleSuggestionClick(word)}
-                                                    className="px-4 py-3 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-slate-700 dark:text-slate-200 transition-colors border-b border-slate-50 dark:border-slate-700 last:border-none"
-                                                >
-                                                    <Search className="h-4 w-4 text-slate-400 dark:text-slate-500" />
-                                                    <span className="font-medium">{word}</span>
-                                                </li>
-                                            ))}
+                                        <ul id="dashboard-search-suggestions" role="listbox" aria-label="Word suggestions">
+                                            {suggestions.map((word, i) => {
+                                                const isActive = activeSuggestionIndex === i;
+                                                return (
+                                                    <li
+                                                        key={i}
+                                                        id={`dashboard-suggestion-${i}`}
+                                                        role="option"
+                                                        aria-selected={isActive}
+                                                        onMouseEnter={() => {
+                                                            setActiveSuggestionIndex(i);
+                                                            prefetchWord(word);
+                                                        }}
+                                                        onClick={() => handleSuggestionClick(word)}
+                                                        className={`px-4 py-3 flex items-center gap-3 cursor-pointer transition-colors border-b border-slate-50 dark:border-slate-700 last:border-none ${
+                                                            isActive
+                                                                ? 'bg-brand-50 dark:bg-slate-700 text-brand-700 dark:text-brand-300'
+                                                                : 'hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
+                                                        }`}
+                                                    >
+                                                        <Search className={`h-4 w-4 ${isActive ? 'text-brand-500' : 'text-slate-400 dark:text-slate-500'}`} />
+                                                        <span className="font-medium">{word}</span>
+                                                    </li>
+                                                );
+                                            })}
                                         </ul>
                                     </div>
                                 )}
@@ -996,7 +1047,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     )}
 
                     {/* ── Categories & Books Progress (Books in Priority) ─────────────── */}
-                    {categoryProgressItems.length > 0 && (
+                    {!isNewUser && categoryProgressItems.length > 0 && (
                         <div
                             data-testid="home-categories-section"
                             className="bg-white dark:bg-slate-800 rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm shadow-slate-100 dark:shadow-none overflow-hidden"
@@ -1147,7 +1198,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                                 <div className="space-y-1.5">
                                                     <div className="flex items-center justify-between text-xs">
                                                         <span className="text-slate-500 dark:text-slate-400 font-medium">
-                                                            Mastery Progress
+                                                            Deck Composition · Mastery
                                                         </span>
                                                         <span
                                                             data-testid="category-progress-pct"
@@ -1176,9 +1227,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                                         {newWidth > 0 && (
                                                             <div
                                                                 data-testid="category-bar-new"
-                                                                className="h-full bg-blue-400 dark:bg-blue-500 transition-all duration-500"
+                                                                className="h-full bg-blue-200 dark:bg-blue-900/70 transition-all duration-500"
                                                                 style={{ width: `${newWidth}%` }}
-                                                                title={`New: ${cat.newCount}`}
+                                                                title={`New (unstudied): ${cat.newCount}`}
                                                             />
                                                         )}
                                                     </div>
@@ -1418,8 +1469,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     </div>
 
                     {/* ── Recently Added ──────────────────────────────────────────────── */}
-                    {recentCards.length > 0 && (
-                        <div className="bg-white dark:bg-slate-800 rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm shadow-slate-100 dark:shadow-none overflow-hidden">
+                    {!isNewUser && recentCards.length > 0 && (
+                        <div data-testid="home-recent-section" className="bg-white dark:bg-slate-800 rounded-2xl sm:rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm shadow-slate-100 dark:shadow-none overflow-hidden">
                             <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-3.5 sm:pb-4 border-b border-slate-50 dark:border-slate-700 flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <Clock className="h-4 w-4 text-slate-400" />

@@ -65,6 +65,31 @@ export const Statistics: React.FC<StatisticsProps> = ({ cards, studyHistory, lon
         });
     }, [studyHistory]);
 
+    const heatmapMonthLabels = useMemo(() => {
+        const labels: Array<{ col: number; label: string }> = [];
+        let lastMonth = '';
+        for (let col = 0; col < 13; col++) {
+            const firstDayOfCol = heatmapDays[col * 7];
+            if (!firstDayOfCol) continue;
+            const monthLabel = format(firstDayOfCol.date, 'MMM');
+            if (monthLabel !== lastMonth) {
+                labels.push({ col, label: monthLabel });
+                lastMonth = monthLabel;
+            }
+        }
+        return labels;
+    }, [heatmapDays]);
+
+    const heatmapWeekdayLabels = useMemo(() => {
+        return Array.from({ length: 7 }, (_, rowIdx) => {
+            const sample = heatmapDays[rowIdx];
+            if (!sample) return '';
+            const dayName = format(sample.date, 'EEE');
+            // Show concise markers on alternate rows so labels never crowd
+            return rowIdx === 1 || rowIdx === 3 || rowIdx === 5 ? dayName.charAt(0) : '';
+        });
+    }, [heatmapDays]);
+
     // Chart Data Generation
     const chartData = useMemo(() => {
         if (cards.length === 0) return { historical: [], future: [] };
@@ -86,7 +111,7 @@ export const Statistics: React.FC<StatisticsProps> = ({ cards, studyHistory, lon
         // Start date should be the requested timeframe or the first card date, whichever is more recent.
         const startDate = differenceInDays(today, firstDate) > daysToSubtract ? calculatedStartDate : firstDate;
 
-        const historyInterval = eachDayOfInterval({ start: startDate, end: subDays(today, -1) });
+        const historyInterval = eachDayOfInterval({ start: startDate, end: today });
 
         let cumulativeTotal = 0;
         let cardIndex = 0;
@@ -112,14 +137,6 @@ export const Statistics: React.FC<StatisticsProps> = ({ cards, studyHistory, lon
         }
 
         const historical = historyInterval.map(date => {
-            const isTomorrow = date > today;
-
-            if (isTomorrow) {
-                return {
-                    date: format(date, 'MMM dd, yyyy')
-                };
-            }
-
             // Update total created up to this date
             while (cardIndex < sortedCards.length && startOfDay(new Date(sortedCards[cardIndex].createdAt)) <= date) {
                 cumulativeTotal++;
@@ -237,30 +254,37 @@ export const Statistics: React.FC<StatisticsProps> = ({ cards, studyHistory, lon
                             Progress Charts
                         </h2>
 
-                        <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl max-w-full">
+                        <div
+                            data-testid="progress-chart-tabs"
+                            className="w-full sm:w-auto grid grid-cols-4 sm:flex sm:items-center gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl"
+                        >
                             <button
+                                type="button"
                                 onClick={() => setActiveChartTab('growth')}
-                                className={cn("px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg transition-colors", activeChartTab === 'growth' ? "bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200")}
+                                className={cn("px-1.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition-colors text-center whitespace-nowrap truncate", activeChartTab === 'growth' ? "bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200")}
                             >
                                 Mastered
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setActiveChartTab('building')}
-                                className={cn("px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg transition-colors", activeChartTab === 'building' ? "bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200")}
+                                className={cn("px-1.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition-colors text-center whitespace-nowrap truncate", activeChartTab === 'building' ? "bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200")}
                             >
                                 Total Built
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setActiveChartTab('remaining')}
-                                className={cn("px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg transition-colors", activeChartTab === 'remaining' ? "bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200")}
+                                className={cn("px-1.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition-colors text-center whitespace-nowrap truncate", activeChartTab === 'remaining' ? "bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200")}
                             >
                                 Remaining
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setActiveChartTab('future')}
-                                className={cn("px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg transition-colors flex items-center gap-1", activeChartTab === 'future' ? "bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400 shadow-sm border border-brand-100 dark:border-brand-800" : "text-slate-500 dark:text-slate-400 hover:text-brand-600 hover:bg-brand-50/50")}
+                                className={cn("px-1.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition-colors flex items-center justify-center gap-1 whitespace-nowrap truncate", activeChartTab === 'future' ? "bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400 shadow-sm border border-brand-100 dark:border-brand-800" : "text-slate-500 dark:text-slate-400 hover:text-brand-600 hover:bg-brand-50/50")}
                             >
-                                <Clock className="h-3 w-3" />
+                                <Clock className="h-3 w-3 shrink-0 hidden sm:inline" />
                                 Reminders
                             </button>
                         </div>
@@ -281,18 +305,21 @@ export const Statistics: React.FC<StatisticsProps> = ({ cards, studyHistory, lon
                         <div className="flex justify-end mb-4">
                             <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-700 p-1 rounded-lg border border-slate-200 dark:border-slate-600">
                                 <button
+                                    type="button"
                                     onClick={() => setTimeframe('weekly')}
                                     className={cn("px-3 py-1.5 text-xs font-medium rounded-md transition-colors", timeframe === 'weekly' ? "bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-slate-500" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200")}
                                 >
                                     1W
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={() => setTimeframe('monthly')}
                                     className={cn("px-3 py-1.5 text-xs font-medium rounded-md transition-colors", timeframe === 'monthly' ? "bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-slate-500" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200")}
                                 >
                                     1M
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={() => setTimeframe('yearly')}
                                     className={cn("px-3 py-1.5 text-xs font-medium rounded-md transition-colors", timeframe === 'yearly' ? "bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-slate-500" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200")}
                                 >
@@ -317,6 +344,7 @@ export const Statistics: React.FC<StatisticsProps> = ({ cards, studyHistory, lon
                                             minTickGap={20}
                                         />
                                         <YAxis
+                                            allowDecimals={false}
                                             axisLine={false}
                                             tickLine={false}
                                             tick={{ fill: isDark ? '#94a3b8' : '#64748b', fontSize: 12 }}
@@ -346,6 +374,7 @@ export const Statistics: React.FC<StatisticsProps> = ({ cards, studyHistory, lon
                                             minTickGap={30}
                                         />
                                         <YAxis
+                                            allowDecimals={false}
                                             axisLine={false}
                                             tickLine={false}
                                             tick={{ fill: isDark ? '#94a3b8' : '#64748b', fontSize: 12 }}
@@ -419,42 +448,74 @@ export const Statistics: React.FC<StatisticsProps> = ({ cards, studyHistory, lon
                     </div>
 
                     <div className="flex-1 flex flex-col justify-center gap-6">
-                        <div className="bg-slate-50/50 dark:bg-slate-900/50 p-4 justify-center items-center flex rounded-xl border border-slate-100 dark:border-slate-700 overflow-x-auto">
-                            <div
-                                className="grid gap-[3px]"
-                                style={{
-                                    gridAutoFlow: 'column',
-                                    gridTemplateRows: 'repeat(7, minmax(0, 1fr))',
-                                    gridTemplateColumns: 'repeat(13, minmax(0, 1fr))',
-                                    aspectRatio: '13 / 7',
-                                    width: '100%',
-                                    maxWidth: '320px'
-                                }}
-                            >
-                                {heatmapDays.map((day) => {
-                                    const label = `${day.dateStr}: ${day.count} interaction${day.count === 1 ? '' : 's'}`;
-                                    const isSelected = selectedHeatmapDay?.dateStr === day.dateStr;
-                                    return (
-                                        <button
-                                            key={day.dateStr}
-                                            type="button"
-                                            title={label}
-                                            aria-label={label}
-                                            aria-pressed={isSelected}
-                                            onClick={() => setSelectedHeatmapDay({ dateStr: day.dateStr, count: day.count })}
-                                            onFocus={() => setSelectedHeatmapDay({ dateStr: day.dateStr, count: day.count })}
-                                            className={cn(
-                                                "w-full h-full rounded-[3px] transition-colors duration-200 hover:ring-2 focus:outline-none focus:ring-2 ring-slate-400 dark:ring-slate-300 ring-offset-1 dark:ring-offset-slate-900 cursor-pointer",
-                                                isSelected && "ring-2 ring-brand-500 dark:ring-brand-400",
-                                                day.level === 0 && "bg-slate-200 dark:bg-slate-700",
-                                                day.level === 1 && "bg-brand-200 dark:bg-brand-900/60",
-                                                day.level === 2 && "bg-brand-300 dark:bg-brand-700",
-                                                day.level === 3 && "bg-brand-500",
-                                                day.level === 4 && "bg-brand-700 dark:bg-brand-400"
-                                            )}
-                                        />
-                                    );
-                                })}
+                        <div className="bg-slate-50/50 dark:bg-slate-900/50 p-3.5 sm:p-4 justify-center items-center flex flex-col rounded-xl border border-slate-100 dark:border-slate-700 overflow-x-auto">
+                            <div className="w-full max-w-[340px] space-y-1.5">
+                                {/* Month labels aligned to the 13 week columns */}
+                                <div
+                                    data-testid="heatmap-month-labels"
+                                    className="grid pl-5 gap-[3px] text-[10px] font-semibold text-slate-400 dark:text-slate-500"
+                                    style={{ gridTemplateColumns: 'repeat(13, minmax(0, 1fr))' }}
+                                >
+                                    {Array.from({ length: 13 }, (_, col) => {
+                                        const found = heatmapMonthLabels.find(m => m.col === col);
+                                        return (
+                                            <span key={col} className="truncate leading-none">
+                                                {found ? found.label : ''}
+                                            </span>
+                                        );
+                                    })}
+                                </div>
+
+                                <div className="flex items-stretch gap-1.5">
+                                    {/* Weekday labels aligned to the 7 rows */}
+                                    <div
+                                        data-testid="heatmap-weekday-labels"
+                                        className="grid gap-[3px] text-[9px] font-semibold text-slate-400 dark:text-slate-500 w-3.5 shrink-0 text-right pr-0.5"
+                                        style={{ gridTemplateRows: 'repeat(7, minmax(0, 1fr))' }}
+                                        aria-hidden="true"
+                                    >
+                                        {heatmapWeekdayLabels.map((lbl, idx) => (
+                                            <span key={idx} className="flex items-center justify-end leading-none">
+                                                {lbl}
+                                            </span>
+                                        ))}
+                                    </div>
+
+                                    <div
+                                        className="grid gap-[3px] flex-1"
+                                        style={{
+                                            gridAutoFlow: 'column',
+                                            gridTemplateRows: 'repeat(7, minmax(0, 1fr))',
+                                            gridTemplateColumns: 'repeat(13, minmax(0, 1fr))',
+                                            aspectRatio: '13 / 7',
+                                        }}
+                                    >
+                                        {heatmapDays.map((day) => {
+                                            const label = `${day.dateStr}: ${day.count} interaction${day.count === 1 ? '' : 's'}`;
+                                            const isSelected = selectedHeatmapDay?.dateStr === day.dateStr;
+                                            return (
+                                                <button
+                                                    key={day.dateStr}
+                                                    type="button"
+                                                    title={label}
+                                                    aria-label={label}
+                                                    aria-pressed={isSelected}
+                                                    onClick={() => setSelectedHeatmapDay({ dateStr: day.dateStr, count: day.count })}
+                                                    onFocus={() => setSelectedHeatmapDay({ dateStr: day.dateStr, count: day.count })}
+                                                    className={cn(
+                                                        "w-full h-full rounded-[3px] transition-colors duration-200 hover:ring-2 focus:outline-none focus:ring-2 ring-slate-400 dark:ring-slate-300 ring-offset-1 dark:ring-offset-slate-900 cursor-pointer",
+                                                        isSelected && "ring-2 ring-brand-500 dark:ring-brand-400",
+                                                        day.level === 0 && "bg-slate-200 dark:bg-slate-700",
+                                                        day.level === 1 && "bg-brand-200 dark:bg-brand-900/60",
+                                                        day.level === 2 && "bg-brand-300 dark:bg-brand-700",
+                                                        day.level === 3 && "bg-brand-500",
+                                                        day.level === 4 && "bg-brand-700 dark:bg-brand-400"
+                                                    )}
+                                                />
+                                            );
+                                        })}
+                                    </div>
+                                </div>
                             </div>
                         </div>
 

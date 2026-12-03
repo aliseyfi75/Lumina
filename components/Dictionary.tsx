@@ -165,6 +165,7 @@ export const Dictionary: React.FC<DictionaryProps> = ({
   // Suggestion State
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const lastSearched = useRef<string>(initialQuery || '');
   const searchRequestIdRef = useRef<number>(0);
@@ -219,6 +220,7 @@ export const Dictionary: React.FC<DictionaryProps> = ({
         if (isActive) {
           setSuggestions([]);
           setShowSuggestions(false);
+          setActiveSuggestionIndex(-1);
         }
         return;
       }
@@ -228,6 +230,7 @@ export const Dictionary: React.FC<DictionaryProps> = ({
       if (isActive && query.trim().toLowerCase() !== lastSearched.current.toLowerCase()) {
         setSuggestions(words);
         setShowSuggestions(words.length > 0);
+        setActiveSuggestionIndex(-1);
         // Prefetch top suggestion and exact match so search/click is instantaneous
         if (words.length > 0) {
           prefetchWord(words[0]);
@@ -325,6 +328,7 @@ export const Dictionary: React.FC<DictionaryProps> = ({
 
   const handleSuggestionClick = (word: string) => {
     setShowSuggestions(false);
+    setActiveSuggestionIndex(-1);
     setSuggestions([]);
     setQuery(word);
     performSearch(word);
@@ -359,6 +363,15 @@ export const Dictionary: React.FC<DictionaryProps> = ({
             </div>
             <input
               type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={showSuggestions && suggestions.length > 0}
+              aria-controls="dictionary-search-suggestions"
+              aria-activedescendant={
+                showSuggestions && activeSuggestionIndex >= 0
+                  ? `dictionary-suggestion-${activeSuggestionIndex}`
+                  : undefined
+              }
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onFocus={() => {
@@ -367,6 +380,26 @@ export const Dictionary: React.FC<DictionaryProps> = ({
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
                   setShowSuggestions(false);
+                  setActiveSuggestionIndex(-1);
+                } else if (e.key === 'ArrowDown' && suggestions.length > 0) {
+                  e.preventDefault();
+                  setShowSuggestions(true);
+                  setActiveSuggestionIndex((prev) => {
+                    const next = (prev + 1) % suggestions.length;
+                    prefetchWord(suggestions[next]);
+                    return next;
+                  });
+                } else if (e.key === 'ArrowUp' && suggestions.length > 0) {
+                  e.preventDefault();
+                  setShowSuggestions(true);
+                  setActiveSuggestionIndex((prev) => {
+                    const next = prev <= 0 ? suggestions.length - 1 : prev - 1;
+                    prefetchWord(suggestions[next]);
+                    return next;
+                  });
+                } else if (e.key === 'Enter' && showSuggestions && activeSuggestionIndex >= 0 && suggestions[activeSuggestionIndex]) {
+                  e.preventDefault();
+                  handleSuggestionClick(suggestions[activeSuggestionIndex]);
                 }
               }}
               placeholder="Lookup a word..."
@@ -381,6 +414,7 @@ export const Dictionary: React.FC<DictionaryProps> = ({
                   setQuery('');
                   setSuggestions([]);
                   setShowSuggestions(false);
+                  setActiveSuggestionIndex(-1);
                   setError('');
                   setTypoSuggestion(null);
                   lastSearched.current = '';
@@ -404,18 +438,31 @@ export const Dictionary: React.FC<DictionaryProps> = ({
           {/* Autocomplete Dropdown */}
           {showSuggestions && suggestions.length > 0 && (
             <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-              <ul>
-                {suggestions.map((word, index) => (
-                  <li
-                    key={index}
-                    onMouseEnter={() => prefetchWord(word)}
-                    onClick={() => handleSuggestionClick(word)}
-                    className="px-4 py-3 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer text-slate-700 dark:text-slate-200 transition-colors border-b border-slate-50 dark:border-slate-700 last:border-none"
-                  >
-                    <Search className="h-4 w-4 text-slate-300 dark:text-slate-500" />
-                    <span className="font-medium">{word}</span>
-                  </li>
-                ))}
+              <ul id="dictionary-search-suggestions" role="listbox" aria-label="Dictionary word suggestions">
+                {suggestions.map((word, index) => {
+                  const isActive = activeSuggestionIndex === index;
+                  return (
+                    <li
+                      key={index}
+                      id={`dictionary-suggestion-${index}`}
+                      role="option"
+                      aria-selected={isActive}
+                      onMouseEnter={() => {
+                        setActiveSuggestionIndex(index);
+                        prefetchWord(word);
+                      }}
+                      onClick={() => handleSuggestionClick(word)}
+                      className={`px-4 py-3 flex items-center gap-3 cursor-pointer transition-colors border-b border-slate-50 dark:border-slate-700 last:border-none ${
+                        isActive
+                          ? 'bg-brand-50 dark:bg-slate-700 text-brand-700 dark:text-brand-300'
+                          : 'hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
+                      }`}
+                    >
+                      <Search className={`h-4 w-4 ${isActive ? 'text-brand-500' : 'text-slate-300 dark:text-slate-500'}`} />
+                      <span className="font-medium">{word}</span>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}
@@ -533,44 +580,62 @@ export const Dictionary: React.FC<DictionaryProps> = ({
 
       {result && (
         <div className="bg-white dark:bg-slate-800 rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none overflow-hidden border border-slate-100 dark:border-slate-700">
-          <div className="p-5 sm:p-8 border-b border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30 space-y-3">
-            <div className="flex items-baseline gap-3 sm:gap-4 flex-wrap">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-slate-900 dark:text-white break-words">{result.word}</h2>
-              {result.phonetic && (
-                <span className="text-base sm:text-xl text-slate-500 dark:text-slate-400 font-serif italic">{result.phonetic}</span>
-              )}
-              <button
-                type="button"
-                onClick={() => playAudio(result.word, result.audio)}
-                className="p-2 text-slate-500 dark:text-slate-400 hover:text-brand-500 hover:bg-brand-50 dark:hover:bg-brand-900/30 rounded-full transition-colors"
-                title="Listen to pronunciation"
-                aria-label={`Listen to pronunciation of ${result.word}`}
-              >
-                <Volume2 className="h-5 w-5 sm:h-6 sm:w-6" />
-              </button>
-            </div>
-            {(languagePreference === 'fa' || languagePreference === 'both') &&
-              result.wordTranslations?.fa &&
-              result.wordTranslations.fa.length > 0 && (
+          <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30 space-y-3">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex items-baseline gap-3 sm:gap-4 flex-wrap">
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-slate-900 dark:text-white break-words">{result.word}</h2>
+                  {result.phonetic && (
+                    <span className="text-base sm:text-xl text-slate-500 dark:text-slate-400 font-serif italic">{result.phonetic}</span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => playAudio(result.word, result.audio)}
+                    className="p-2 text-slate-500 dark:text-slate-400 hover:text-brand-500 hover:bg-brand-50 dark:hover:bg-brand-900/30 rounded-full transition-colors"
+                    title="Listen to pronunciation"
+                    aria-label={`Listen to pronunciation of ${result.word}`}
+                  >
+                    <Volume2 className="h-5 w-5 sm:h-6 sm:w-6" />
+                  </button>
+                </div>
+                {(languagePreference === 'fa' || languagePreference === 'both') &&
+                  result.wordTranslations?.fa &&
+                  result.wordTranslations.fa.length > 0 && (
+                    <div
+                      lang="fa"
+                      dir="rtl"
+                      data-testid="dictionary-word-translation-fa"
+                      className="font-persian text-base sm:text-lg font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/60 rounded-xl px-4 py-2 text-right"
+                    >
+                      {result.wordTranslations.fa.join('، ')}
+                    </div>
+                  )}
+                {result.origin && (
+                  <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 bg-white/70 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/70 rounded-xl px-3.5 py-2">
+                    <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-400 dark:text-slate-500 mr-2">
+                      Origin
+                    </span>
+                    <span>{result.origin}</span>
+                  </div>
+                )}
+              </div>
+
+              {result.image && (
                 <div
-                  lang="fa"
-                  dir="rtl"
-                  data-testid="dictionary-word-translation-fa"
-                  className="font-persian text-base sm:text-lg font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/60 rounded-xl px-4 py-2.5 text-right"
+                  data-testid="dictionary-visual-thumbnail"
+                  className="shrink-0 w-20 h-20 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center p-1"
                 >
-                  {result.wordTranslations.fa.join('، ')}
+                  <img
+                    src={result.image}
+                    alt={`Visual mnemonic for ${result.word}`}
+                    className="max-h-full max-w-full object-contain rounded-xl"
+                    loading="lazy"
+                  />
                 </div>
               )}
-            {result.origin && (
-              <div className="text-sm text-slate-500 dark:text-slate-400 bg-white/70 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/70 rounded-xl px-4 py-2.5">
-                <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-400 dark:text-slate-500 mr-2">
-                  Origin
-                </span>
-                <span>{result.origin}</span>
-              </div>
-            )}
+            </div>
 
-            <div className="pt-2">
+            <div className="pt-1">
               <TagSelectorInput
                 selectedTags={selectedTags}
                 onChange={handleDictionaryTagsChange}
@@ -580,20 +645,13 @@ export const Dictionary: React.FC<DictionaryProps> = ({
                 compact
                 inputAriaLabel="Dictionary word tags"
               />
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                Tags selected here are applied automatically when you save flashcards for this word.
+              </p>
             </div>
           </div>
 
-          <div className="p-5 sm:p-8 space-y-6 sm:space-y-8">
-            {result.image && (
-              <div className="mb-4 sm:mb-6 rounded-2xl overflow-hidden shadow-sm border border-slate-100 dark:border-slate-700 max-h-56 sm:max-h-64 flex justify-center bg-slate-50 dark:bg-slate-900 items-center">
-                <img
-                  src={result.image}
-                  alt={`Visual mnemonic for ${result.word}`}
-                  className="max-h-56 sm:max-h-64 object-contain"
-                  loading="lazy"
-                />
-              </div>
-            )}
+          <div className="p-5 sm:p-7 space-y-6 sm:space-y-8">
             {result.meanings?.map((meaning, idx) => (
               <div key={`${meaning.partOfSpeech}-${idx}`} className="space-y-4">
                 <div className="flex items-center gap-3">

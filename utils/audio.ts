@@ -1,6 +1,8 @@
 let activeAudio: HTMLAudioElement | null = null;
+let playbackToken = 0;
 
 export const stopAudio = () => {
+    playbackToken += 1;
     if (activeAudio) {
         try {
             activeAudio.pause();
@@ -17,6 +19,7 @@ export const stopAudio = () => {
 
 export const playAudio = (word: string, audioUrl?: string | null) => {
     stopAudio();
+    const token = playbackToken;
 
     if (audioUrl) {
         const audio = new Audio(audioUrl);
@@ -29,9 +32,11 @@ export const playAudio = (word: string, audioUrl?: string | null) => {
 
         // Attempt to play the audio file
         audio.play().catch((error) => {
-            if (activeAudio === audio) {
-                activeAudio = null;
+            // If playback was stopped or superseded by a newer word, do not speak the stale word.
+            if (token !== playbackToken || activeAudio !== audio) {
+                return;
             }
+            activeAudio = null;
             console.warn("Failed to play audio URL, falling back to speech synthesis:", error);
             playSynth(word);
         });

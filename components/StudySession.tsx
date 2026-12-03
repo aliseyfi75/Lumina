@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Flashcard, FlashcardStatus, LocalizedTranslations, MeaningLanguagePreference } from '../types';
-import { RotateCw, CheckCircle, ArrowLeft, Volume2, MoveUp, MoveDown, MoveLeft, MoveRight, XCircle, ArrowRight, ListChecks, Undo2, RefreshCw, Lightbulb, BookOpen, PenLine, Headphones } from 'lucide-react';
+import { RotateCw, CheckCircle, ArrowLeft, Volume2, MoveUp, MoveLeft, MoveRight, XCircle, ArrowRight, ListChecks, Undo2, RefreshCw, Lightbulb, BookOpen, PenLine, Headphones } from 'lucide-react';
 import Confetti from 'react-confetti';
 import { useWindowSize } from 'react-use';
 import { motion, useMotionValue, useTransform, PanInfo, AnimatePresence } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { playAudio } from '../utils/audio';
-import { getDueCards, sortStudySessionCards, isBookFlashcard, getCardComplexityLevel, isHardestCard, buildClozePrompt } from '../utils/studyUtils';
+import { getDueCards, sortStudySessionCards, isBookFlashcard, getCardComplexityLevel, isHardestCard, buildClozePrompt, isValidClozeAnswer } from '../utils/studyUtils';
 import { parseTagHierarchy, getCardBookInfo, getCardBookInfoForBook } from '../utils/tagUtils';
 import { useCardFlip3D } from '../utils/cardFlip';
 import { getAdaptiveWordHeadingClass } from '../utils/deviceScale';
@@ -72,7 +72,7 @@ interface ReviewHistoryItem {
 interface StudySessionProps {
   cards: Flashcard[];
   isDataLoaded?: boolean;
-  onReviewCard: (id: string, quality: number) => void;
+  onReviewCard: (id: string, quality: number, options?: { skipActivity?: boolean }) => void;
   onRestoreCard?: (previousCard: Flashcard) => void;
   onSessionComplete: () => void;
   onExit: () => void;
@@ -183,7 +183,7 @@ export const StudySession: React.FC<StudySessionProps> = ({
     const sortedCards = sortStudySessionCards(dueCards, { isBookSession });
 
     const studySet =
-      (sessionConfig?.mode === 'short' || sessionConfig?.mode === 'quiz') && sessionConfig.count
+      sessionConfig?.mode && sessionConfig.mode !== 'full' && sessionConfig.count
         ? sortedCards.slice(0, sessionConfig.count)
         : sortedCards;
 
@@ -350,7 +350,6 @@ export const StudySession: React.FC<StudySessionProps> = ({
   }, [currentCard, isQuizMode, cards, currentIndex]);
 
   const x = useMotionValue(0);
-  const y = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-10, 10]);
   const {
     flipRotateY,
@@ -366,8 +365,6 @@ export const StudySession: React.FC<StudySessionProps> = ({
 
   const swipeRightOpacity = useTransform(x, [50, 150], [0, 1]);
   const swipeLeftOpacity = useTransform(x, [-50, -150], [0, 1]);
-  const swipeDownOpacity = useTransform(y, [50, 150], [0, 1]);
-  const swipeUpOpacity = useTransform(y, [-50, -150], [0, 1]);
 
   const showActionFeedback = useCallback(
     (toast: { message: string; colorClass: string; bgColorClass: string }, durationMs = 2000) => {
@@ -407,7 +404,6 @@ export const StudySession: React.FC<StudySessionProps> = ({
 
     // Reset position instantly
     x.set(0);
-    y.set(0);
 
     // Flip back first
     setIsFlipped(false);
@@ -431,7 +427,7 @@ export const StudySession: React.FC<StudySessionProps> = ({
         return nextIndex;
       });
     }, isQuizMode || isClozeMode ? 100 : 300);
-  }, [currentCard, cards, currentIndex, onReviewCard, queue.length, onSessionComplete, x, y, isQuizMode, isClozeMode, showActionFeedback]);
+  }, [currentCard, cards, currentIndex, onReviewCard, queue.length, onSessionComplete, x, isQuizMode, isClozeMode, showActionFeedback]);
 
   const handleSelectQuizOption = useCallback((option: string) => {
     if (!currentCard || selectedQuizOption !== null) return;
@@ -445,7 +441,7 @@ export const StudySession: React.FC<StudySessionProps> = ({
 
   const handleUpgradeToMastered = useCallback(() => {
     if (!currentCard) return;
-    onReviewCard(currentCard.id, 5);
+    onReviewCard(currentCard.id, 5, { skipActivity: true });
     setReviewHistory(prev => {
       if (prev.length === 0) return prev;
       const copy = [...prev];
@@ -462,16 +458,13 @@ export const StudySession: React.FC<StudySessionProps> = ({
   const handleSubmitCloze = useCallback((e?: React.FormEvent, forceGiveUp = false) => {
     if (e) e.preventDefault();
     if (!currentCard || clozeResult !== null) return;
-    const normalize = (s: string) => s.trim().toLowerCase().replace(/[^a-z'-]/g, '');
-    const expected = normalize(currentCard.word);
-    const typed = normalize(clozeInput);
-    const isCorrect = !forceGiveUp && typed.length > 0 && (typed === expected || (expected.length >= 5 && typed.startsWith(expected)));
+    const isCorrect = !forceGiveUp && isValidClozeAnswer(clozeInput, currentCard.word, clozePrompt?.answer);
     const quality = isCorrect ? 3 : 1;
     setClozeResult(isCorrect ? 'correct' : 'incorrect');
     const snapshot = cards.find(c => c.id === currentCard.id) || currentCard;
     setReviewHistory(prev => [...prev, { index: currentIndex, previousCard: { ...snapshot }, quality }]);
     onReviewCard(currentCard.id, quality);
-  }, [currentCard, clozeInput, clozeResult, cards, currentIndex, onReviewCard]);
+  }, [currentCard, clozeInput, clozeResult, clozePrompt?.answer, cards, currentIndex, onReviewCard]);
 
   const handleUndo = useCallback(() => {
     if (reviewHistory.length === 0) return;
@@ -485,7 +478,6 @@ export const StudySession: React.FC<StudySessionProps> = ({
     setReviewHistory(prev => prev.slice(0, -1));
     onRestoreCard?.(lastEntry.previousCard);
     x.set(0);
-    y.set(0);
     resetFlipInstant(false);
     setIsFlipped(false);
     setShowBookHint(false);
@@ -503,7 +495,7 @@ export const StudySession: React.FC<StudySessionProps> = ({
       },
       1800
     );
-  }, [reviewHistory, onRestoreCard, x, y, resetFlipInstant, showActionFeedback]);
+  }, [reviewHistory, onRestoreCard, x, resetFlipInstant, showActionFeedback]);
 
   const handleReviewMissedCards = useCallback((missedCards: Flashcard[]) => {
     if (missedCards.length === 0) return;
@@ -541,7 +533,7 @@ export const StudySession: React.FC<StudySessionProps> = ({
       if (!currentCard) return;
 
       if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'h' && bookSourceTitle) {
-        if (!isFlipped && (!isQuizMode || selectedQuizOption === null)) {
+        if (!isFlipped && !isClozeMode && (!isQuizMode || selectedQuizOption === null)) {
           e.preventDefault();
           setShowBookHint(prev => !prev);
           return;
@@ -556,6 +548,14 @@ export const StudySession: React.FC<StudySessionProps> = ({
             handleSelectQuizOption(quizOptions[num - 1].key);
           }
         } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          handleNext(null);
+        }
+        return;
+      }
+
+      if (isClozeMode) {
+        if (clozeResult !== null && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')) {
           e.preventDefault();
           handleNext(null);
         }
@@ -583,7 +583,7 @@ export const StudySession: React.FC<StudySessionProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleNext, handleUndo, reviewHistory.length, currentCard, isFlipped, isQuizMode, selectedQuizOption, quizOptions, handleSelectQuizOption, bookSourceTitle]);
+  }, [handleNext, handleUndo, reviewHistory.length, currentCard, isFlipped, isQuizMode, isClozeMode, clozeResult, selectedQuizOption, quizOptions, handleSelectQuizOption, bookSourceTitle]);
 
   const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (!isFlipped) return;
@@ -592,8 +592,6 @@ export const StudySession: React.FC<StudySessionProps> = ({
       handleNext(5);
     } else if (info.offset.x < -threshold) {
       handleNext(1);
-    } else if (info.offset.y > threshold || info.offset.y < -threshold) {
-      handleNext(3);
     }
   };
 
@@ -1129,24 +1127,15 @@ export const StudySession: React.FC<StudySessionProps> = ({
           <MoveLeft className="h-8 w-8 sm:h-10 sm:w-10" />
           <span className="font-bold tracking-widest uppercase mt-2 text-xs">Again</span>
         </motion.div>
-        <motion.div style={{ opacity: swipeDownOpacity, pointerEvents: 'none' }} className="absolute top-[-16px] sm:top-[-20px] left-1/2 -translate-x-1/2 z-0 flex flex-col items-center text-blue-500">
-          <MoveDown className="h-8 w-8 sm:h-10 sm:w-10" />
-          <span className="font-bold tracking-widest uppercase mt-2 text-xs">Learned</span>
-        </motion.div>
-        <motion.div style={{ opacity: swipeUpOpacity, pointerEvents: 'none' }} className="absolute bottom-[-8px] sm:bottom-[-10px] left-1/2 -translate-x-1/2 z-0 flex flex-col items-center text-blue-500">
-          <MoveUp className="h-8 w-8 sm:h-10 sm:w-10" />
-          <span className="font-bold tracking-widest uppercase mt-2 text-xs">Learned</span>
-        </motion.div>
 
         <motion.div
           className="relative w-full h-full cursor-pointer group perspective-1000 z-10 mx-auto max-w-sm"
           style={{
             x,
-            y,
             rotateZ: rotate,
           }}
           drag={isFlipped ? 'x' : false}
-          dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
+          dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.8}
           onDragEnd={handleDragEnd}
           onClick={() => setIsFlipped(prev => !prev)}
@@ -1173,8 +1162,6 @@ export const StudySession: React.FC<StudySessionProps> = ({
                 {/* Drag Overlays */}
                 <motion.div style={{ opacity: swipeRightOpacity }} className="absolute inset-0 rounded-3xl pointer-events-none bg-green-500/10 dark:bg-green-500/20" />
                 <motion.div style={{ opacity: swipeLeftOpacity }} className="absolute inset-0 rounded-3xl pointer-events-none bg-red-500/10 dark:bg-red-500/20" />
-                <motion.div style={{ opacity: swipeDownOpacity }} className="absolute inset-0 rounded-3xl pointer-events-none bg-blue-500/10 dark:bg-blue-500/20" />
-                <motion.div style={{ opacity: swipeUpOpacity }} className="absolute inset-0 rounded-3xl pointer-events-none bg-blue-500/10 dark:bg-blue-500/20" />
 
                 <div className="h-4 shrink-0" aria-hidden="true" />
 
@@ -1330,8 +1317,6 @@ export const StudySession: React.FC<StudySessionProps> = ({
                 {/* Drag Overlays */}
                 <motion.div style={{ opacity: swipeRightOpacity }} className="absolute inset-0 rounded-3xl pointer-events-none bg-green-500/10" />
                 <motion.div style={{ opacity: swipeLeftOpacity }} className="absolute inset-0 rounded-3xl pointer-events-none bg-red-500/10" />
-                <motion.div style={{ opacity: swipeDownOpacity }} className="absolute inset-0 rounded-3xl pointer-events-none bg-blue-500/10" />
-                <motion.div style={{ opacity: swipeUpOpacity }} className="absolute inset-0 rounded-3xl pointer-events-none bg-blue-500/10" />
 
                 <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-start overflow-y-auto custom-scrollbar w-full">
                   <div className="my-auto w-full flex flex-col items-center py-1">

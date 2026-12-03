@@ -43,7 +43,7 @@ export default defineConfig({
         // Use NetworkFirst for API calls so online always wins; cache as fallback
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/api\.dictionaryapi\.dev\//,
+            urlPattern: /^https:\/\/(api\.dictionaryapi\.dev|freedictionaryapi\.com|en\.wiktionary\.org)\//,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'dictionary-api-cache',
@@ -60,8 +60,9 @@ export default defineConfig({
             },
           },
         ],
-        // Pre-cache all static assets built by Vite
-        globPatterns: ['**/*.{js,css,html,png,svg,ico,woff,woff2}'],
+        // Pre-cache all static assets built by Vite (including sql-wasm.wasm for offline Anki import)
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,woff,woff2,wasm}'],
+        globIgnores: ['**/og-preview.png'],
       },
     }),
   ],

@@ -89,10 +89,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       const perm = await Notification.requestPermission();
       if (perm === 'granted') {
-        new Notification('Lumina Study Reminder', {
-          body: `You're all set! Daily goal: ${dailyGoal} cards.`,
+        new Notification('Lumina Study Reminder (Test)', {
+          body: `Test alert succeeded! Daily goal: ${dailyGoal} cards.`,
         });
-        setReminderFeedback('Browser notifications enabled!');
+        setReminderFeedback('Test browser alert sent! For recurring daily reminders when Lumina is closed, use "Add to Calendar (.ics)".');
       } else {
         setReminderFeedback('Notification permission was not granted. You can still use the Calendar (.ics) reminder.');
       }

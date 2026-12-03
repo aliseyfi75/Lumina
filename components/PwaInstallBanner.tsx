@@ -16,51 +16,70 @@ const isIosSafariBrowser = (): boolean => {
     return isIos && isSafari;
 };
 
+const isDismissedInStorage = (): boolean => {
+    try {
+        return localStorage.getItem(DISMISS_KEY) === 'true';
+    } catch {
+        return false;
+    }
+};
+
+const isStandaloneInstalled = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as any).standalone === true
+    );
+};
+
 export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({ isEngaged = false }) => {
     const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-    const [showNativePrompt, setShowNativePrompt] = useState(false);
-    const [showIosGuide, setShowIosGuide] = useState(false);
+    const [isDismissed, setIsDismissed] = useState<boolean>(() => isDismissedInStorage());
+    const [isInstalled, setIsInstalled] = useState<boolean>(() => isStandaloneInstalled());
 
+    // Capture beforeinstallprompt immediately on mount so we never miss Chrome's early event
+    // that fires before the user reaches the engagement threshold.
     useEffect(() => {
-        if (!isEngaged) return;
-        // Don't show if user already dismissed
-        if (localStorage.getItem(DISMISS_KEY) === 'true') return;
-
-        // Don't show if already installed (standalone / fullscreen)
-        const isInstalled =
-            window.matchMedia('(display-mode: standalone)').matches ||
-            (window.navigator as any).standalone === true;
         if (isInstalled) return;
 
-        if (isIosSafariBrowser()) {
-            setShowIosGuide(true);
-            return;
-        }
-
-        const handler = (e: Event) => {
+        const handleBeforeInstallPrompt = (e: Event) => {
             e.preventDefault();
             setDeferredPrompt(e);
-            setShowNativePrompt(true);
         };
 
-        window.addEventListener('beforeinstallprompt', handler);
-        return () => window.removeEventListener('beforeinstallprompt', handler);
-    }, [isEngaged]);
+        const handleAppInstalled = () => {
+            setDeferredPrompt(null);
+            setIsInstalled(true);
+        };
+
+        window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+        window.addEventListener('appinstalled', handleAppInstalled);
+        return () => {
+            window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+            window.removeEventListener('appinstalled', handleAppInstalled);
+        };
+    }, [isInstalled]);
+
+    const showIosGuide = isEngaged && !isDismissed && !isInstalled && isIosSafariBrowser();
+    const showNativePrompt = isEngaged && !isDismissed && !isInstalled && !showIosGuide && Boolean(deferredPrompt);
 
     const handleInstall = async () => {
         if (!deferredPrompt) return;
         deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
         if (outcome === 'accepted') {
-            setShowNativePrompt(false);
+            setIsInstalled(true);
         }
         setDeferredPrompt(null);
     };
 
     const handleDismiss = () => {
-        localStorage.setItem(DISMISS_KEY, 'true');
-        setShowNativePrompt(false);
-        setShowIosGuide(false);
+        try {
+            localStorage.setItem(DISMISS_KEY, 'true');
+        } catch {
+            // ignore storage errors in restricted browsing modes
+        }
+        setIsDismissed(true);
     };
 
     if (!showNativePrompt && !showIosGuide) return null;

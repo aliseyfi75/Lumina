@@ -148,7 +148,7 @@ const FlashcardItem: React.FC<{
                   }}
                   aria-label={`Edit ${card.word}`}
                   title="Edit Card"
-                  className="p-1.5 text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg opacity-80 sm:opacity-60 sm:group-hover:opacity-100 focus:opacity-100 transition-all"
+                  className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus:opacity-100 transition-all"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
@@ -157,8 +157,12 @@ const FlashcardItem: React.FC<{
               <div className="flex items-center gap-1.5 pl-1">
                 {/* Added logic for displaying the due string for Learning cards */}
                 {card.status === FlashcardStatus.Learning && card.nextReviewDate && (
-                  <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded-md">
-                    {card.nextReviewDate <= Date.now() ? 'Due Today' : `in ${Math.max(1, Math.ceil((card.nextReviewDate - Date.now()) / (1000 * 60 * 60 * 24)))} days`}
+                  <span className="text-[9px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded-md">
+                    {(() => {
+                      if (card.nextReviewDate <= Date.now()) return 'Due Today';
+                      const days = Math.max(1, Math.ceil((card.nextReviewDate - Date.now()) / (1000 * 60 * 60 * 24)));
+                      return `in ${days} ${days === 1 ? 'day' : 'days'}`;
+                    })()}
                   </span>
                 )}
                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider
@@ -260,9 +264,9 @@ const FlashcardItem: React.FC<{
             style={{ opacity: backOpacity, visibility: backVisibility }}
             className="w-full h-full bg-slate-900 rounded-2xl shadow-xl p-4 sm:p-6 flex flex-col items-center justify-between text-center overflow-hidden border border-slate-800"
           >
-            <div className="overflow-y-auto w-full flex-1 flex flex-col items-center justify-start custom-scrollbar px-2 py-2 sm:py-4">
+            <div className="overflow-y-auto w-full flex-1 flex flex-col items-center justify-start custom-scrollbar px-2 pt-2 pb-4 sm:pt-3 sm:pb-5 gap-2.5">
               {card.image && (
-                <div className="mb-3 sm:mb-4 shrink-0 rounded-xl overflow-hidden shadow-sm border border-slate-700 h-28 sm:h-32 flex justify-center bg-slate-800 items-center w-full mt-auto">
+                <div className="shrink-0 rounded-xl overflow-hidden shadow-sm border border-slate-700 h-20 sm:h-28 max-w-full w-auto px-2 flex justify-center bg-slate-800 items-center mx-auto">
                   <img
                     src={card.image}
                     alt={`Visual mnemonic for ${card.word}`}
@@ -271,7 +275,7 @@ const FlashcardItem: React.FC<{
                   />
                 </div>
               )}
-              <div className="mb-auto w-full">
+              <div className="my-auto w-full">
                 <MeaningDisplay
                   englishText={card.mainDefinition}
                   translations={card.translations}
@@ -287,7 +291,7 @@ const FlashcardItem: React.FC<{
                 />
               </div>
               {card.example && (
-                <p className="text-slate-300 text-xs sm:text-sm italic border-t border-slate-700 pt-2.5 sm:pt-3 mt-auto w-full">
+                <p className="text-slate-300 text-xs sm:text-sm italic border-t border-slate-700 pt-2.5 sm:pt-3 w-full">
                   "{card.example}"
                 </p>
               )}
@@ -1182,7 +1186,9 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
               ) : (
                 <>
                   <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
-                  All Mastered
+                  {cards.length > 0 && cards.every(c => c.status === FlashcardStatus.Mastered)
+                    ? 'All Mastered'
+                    : 'All Caught Up'}
                 </>
               )}
             </button>
@@ -1446,7 +1452,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
           {[
             {
               status: FlashcardStatus.New,
@@ -1489,11 +1495,13 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
             const isOthersSelected = selectedStatus !== null && !isSelected;
 
             return (
-              <div
+              <button
                 key={category.status}
+                type="button"
+                aria-pressed={isSelected}
                 data-testid={`status-filter-${category.label.toLowerCase()}`}
                 onClick={() => handleStatusClick(category.status)}
-                className={`p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all duration-200 border group
+                className={`w-full p-2.5 sm:p-4 rounded-2xl flex flex-col sm:flex-row items-center sm:justify-between gap-1 sm:gap-2 text-center sm:text-left cursor-pointer transition-all duration-200 border group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500
                   ${isOthersSelected
                     ? `${category.styles.base} opacity-50 grayscale-[0.5]`
                     : isSelected
@@ -1502,26 +1510,26 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
                   }
                 `}
               >
-                <div className={`flex items-center gap-3 transition-colors duration-200
+                <div className={`flex flex-col sm:flex-row items-center gap-1 sm:gap-3 transition-colors duration-200
                   ${isSelected
                     ? `${category.styles.textData.selected} font-extrabold`
                     : `${category.styles.textData.base} font-semibold ${category.styles.textData.hover} group-hover:font-bold`
                   }
                 `}>
-                  <div className="p-2 bg-white dark:bg-slate-700 rounded-lg shadow-sm">
-                    <category.icon className="h-5 w-5" />
+                  <div className="p-1.5 sm:p-2 bg-white dark:bg-slate-700 rounded-lg shadow-sm">
+                    <category.icon className="h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
-                  <span>{category.label}</span>
+                  <span className="text-xs sm:text-base">{category.label}</span>
                 </div>
-                <p className="text-2xl font-bold text-slate-900 dark:text-white">{category.count}</p>
-              </div>
+                <span className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{category.count}</span>
+              </button>
             );
           })}
         </div>
 
         {/* Search, Part-of-Speech Filter, and Sort Toolbar */}
-        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
-          <div className="relative flex-1">
+        <div className="flex flex-col lg:flex-row gap-2.5 sm:gap-3 items-stretch lg:items-center bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+          <div className="relative flex-1 min-w-0">
             <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -1533,6 +1541,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-full"
@@ -1542,14 +1551,14 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="relative flex-1 sm:flex-initial">
-              <Filter className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3">
+            <div className="relative min-w-0 sm:flex-initial">
+              <Filter className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={selectedPos}
                 onChange={(e) => setSelectedPos(e.target.value)}
                 aria-label="Filter by part of speech"
-                className="w-full sm:w-auto pl-8 pr-8 py-2 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-brand-500"
+                className="w-full sm:w-auto pl-7 sm:pl-8 pr-6 sm:pr-8 py-2 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-brand-500"
               >
                 <option value="all">All Parts of Speech</option>
                 {partsOfSpeech.map((pos) => (
@@ -1560,13 +1569,13 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
               </select>
             </div>
 
-            <div className="relative flex-1 sm:flex-initial">
-              <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="relative min-w-0 sm:flex-initial">
+              <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as FlashcardSortOption)}
                 aria-label="Sort flashcards"
-                className="w-full sm:w-auto pl-8 pr-8 py-2 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-brand-500"
+                className="w-full sm:w-auto pl-7 sm:pl-8 pr-6 sm:pr-8 py-2 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-brand-500"
               >
                 <option value="priority">Sort: Priority</option>
                 <option value="newest">Sort: Newest First</option>
@@ -1582,7 +1591,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
                 data-testid="toggle-bulk-select-btn"
                 onClick={() => (selectionMode ? exitSelectionMode() : setSelectionMode(true))}
                 aria-pressed={selectionMode}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold border transition-colors shrink-0 ${
+                className={`col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold border transition-colors shrink-0 ${
                   selectionMode
                     ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
                     : 'bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-brand-400 hover:text-brand-600 dark:hover:text-brand-400'
